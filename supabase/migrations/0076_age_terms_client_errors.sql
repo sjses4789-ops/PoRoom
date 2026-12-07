@@ -39,6 +39,9 @@ create policy "admins can delete client errors"
 
 revoke all on public.client_errors from anon;
 
+-- API(PostgREST)가 새 열을 바로 알아보도록 스키마 캐시를 새로 읽게 한다(이 줄이 없으면 열을 만든 뒤에도 "schema cache" 오류가 잠시 남을 수 있다).
+notify pgrst, 'reload schema';
+
 -- ── ROLLBACK ──────────────────────────────────────────────
 -- drop table if exists public.client_errors;
 -- alter table public.users drop column if exists birth_year, drop column if exists terms_agreed_at;

@@ -23,6 +23,10 @@ export function ageFromBirthDate(birthDate: string, today = todayKst()): number 
   return age;
 }
 
+function isMissingColumnError(error: { code?: string; message?: string }): boolean {
+  return error.code === "42703" || error.code === "PGRST204" || /schema cache|does not exist/i.test(error.message ?? "");
+}
+
 export type ConsentResult = { ok: true } | { error: string } | { underage: true };
 
 // 가입(온보딩)·기존 회원의 첫 확인에서 나이와 약관 동의를 확인하고 저장한다.
@@ -49,7 +53,9 @@ export async function recordConsent(
     .from("users")
     .update({ birth_year: Number(birthDate.slice(0, 4)), terms_agreed_at: new Date().toISOString() })
     .eq("id", userId);
-  // 42703 = 열이 없음(0076 미실행) — 저장은 못 하지만 가입은 진행시킨다.
-  if (error && error.code !== "42703") return { error: error.message };
+  // 열이 없음(0076 미실행) — 저장은 못 하지만 가입은 진행시킨다. 같은 "열 없음"이라도 DB 자체는 42703으로, API(PostgREST)는
+  // PGRST204("Could not find the 'birth_year' column of 'users' in the schema cache")로 알려 주므로 둘 다 본다 —
+  // 전에는 앞의 것만 걸러서, SQL 실행 전에는 이 오류가 그대로 화면에 떠 가입이 막혔다.
+  if (error && !isMissingColumnError(error)) return { error: error.message };
   return { ok: true };
 }
