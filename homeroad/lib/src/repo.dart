@@ -15,8 +15,9 @@ class Repo {
 
   String? get userId => db.auth.currentUser?.id;
 
-  Future<void> signUp(String email, String pw) =>
-      db.auth.signUp(email: email, password: pw);
+  /// 가입 직후 로그인 상태(세션)가 생겼는지 돌려준다. 메일 인증이 켜져 있으면 false.
+  Future<bool> signUp(String email, String pw) async =>
+      (await db.auth.signUp(email: email, password: pw)).session != null;
   Future<void> signIn(String email, String pw) =>
       db.auth.signInWithPassword(email: email, password: pw);
   Future<void> signOut() => db.auth.signOut();

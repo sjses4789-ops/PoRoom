@@ -42,15 +42,27 @@ class _AuthPageState extends State<AuthPage> {
                     style: const TextStyle(color: Colors.red),
                   ),
                 ),
+              if (s.notice != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    s.notice!,
+                    style: const TextStyle(color: Colors.green),
+                  ),
+                ),
               const SizedBox(height: 16),
-              FilledButton(
-                onPressed: () => s.signIn(email.text.trim(), pw.text),
-                child: const Text('로그인'),
-              ),
-              TextButton(
-                onPressed: () => s.signUp(email.text.trim(), pw.text),
-                child: const Text('새로 가입'),
-              ),
+              if (s.busy)
+                const Center(child: CircularProgressIndicator())
+              else ...[
+                FilledButton(
+                  onPressed: () => s.signIn(email.text.trim(), pw.text),
+                  child: const Text('로그인'),
+                ),
+                TextButton(
+                  onPressed: () => s.signUp(email.text.trim(), pw.text),
+                  child: const Text('새로 가입'),
+                ),
+              ],
             ],
           ),
         ),

@@ -27,6 +27,8 @@ class AppState extends ChangeNotifier {
   Stage stage = Stage.loading;
   Profile? profile;
   String? error;
+  String? notice;
+  bool busy = false;
 
   String childName = '아이';
   String parentName = '부모';
@@ -146,12 +148,23 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> signIn(String e, String pw) async {
+    notice = null;
+    busy = true;
+    notifyListeners();
     await _guard(() => repo!.signIn(e, pw));
+    busy = false;
     await refresh();
   }
 
   Future<void> signUp(String e, String pw) async {
-    await _guard(() => repo!.signUp(e, pw));
+    notice = null;
+    busy = true;
+    notifyListeners();
+    final signedIn = await _guard(() => repo!.signUp(e, pw));
+    busy = false;
+    if (signedIn == false) {
+      notice = '가입 메일을 보냈어요. 메일의 확인 링크를 누른 뒤 로그인해 주세요.';
+    }
     await refresh();
   }
 
