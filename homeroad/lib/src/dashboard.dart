@@ -18,12 +18,8 @@ class Dashboard extends StatelessWidget {
           appBar: AppBar(
             title: Text('${state.childName}의 하루'),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.settings),
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const SettingsPage())),
-              ),
+              if (!state.demo)
+                TextButton(onPressed: state.signOut, child: const Text('로그아웃')),
             ],
           ),
           body: LayoutBuilder(
@@ -93,6 +89,13 @@ class _CommuteCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = state.commute;
+    if (c == null) {
+      return _Card(
+        title: '${state.parentName}가 오는 중',
+        icon: Icons.directions_car,
+        child: const Text('위치를 기다리는 중이에요'),
+      );
+    }
     final km = (c.remainingMeters / 1000).toStringAsFixed(1);
     final mins = c.eta.inMinutes;
     return _Card(
@@ -227,36 +230,4 @@ class _ContactCard extends StatelessWidget {
   void _soon(BuildContext c, String what) =>
       ScaffoldMessenger.of(c)
           .showSnackBar(SnackBar(content: Text('$what — 준비 중이에요')));
-}
-
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('설정')),
-    body: ListView(
-      children: const [
-        ListTile(
-          leading: Icon(Icons.business),
-          title: Text('회사 위치'),
-          subtitle: Text('준비 중'),
-        ),
-        ListTile(
-          leading: Icon(Icons.calendar_month),
-          title: Text('시간표·일정'),
-          subtitle: Text('준비 중'),
-        ),
-        ListTile(
-          leading: Icon(Icons.checklist),
-          title: Text('미션·용돈'),
-          subtitle: Text('준비 중'),
-        ),
-        ListTile(
-          leading: Icon(Icons.videocam),
-          title: Text('통화·카메라 동의'),
-          subtitle: Text('준비 중'),
-        ),
-      ],
-    ),
-  );
 }

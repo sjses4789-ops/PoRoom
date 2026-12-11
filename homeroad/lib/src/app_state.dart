@@ -1,65 +1,291 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'geo.dart';
 import 'models.dart';
+import 'repo.dart';
 
-/// 임시 데모 상태. 이후 서버(부모 앱 연동)로 교체한다.
+enum Stage { loading, signedOut, needFamily, ready }
+
+/// 앱 전체 상태. 서버 설정이 없으면 데모 데이터로 동작한다.
 class AppState extends ChangeNotifier {
-  AppState() {
-    // 데모: 부모가 집으로 이동하는 것을 흉내낸다.
+  AppState({Repo? repo}) : repo = repo {
+    if (repo == null) {
+      _startDemo();
+    } else {
+      _sub = repo.db.auth.onAuthStateChange.listen((_) => refresh());
+      refresh();
+    }
+  }
+
+  final Repo? repo;
+  bool get demo => repo == null;
+
+  Stage stage = Stage.loading;
+  Profile? profile;
+  String? error;
+
+  String childName = '아이';
+  String parentName = '부모';
+  String inviteCode = '';
+  int balance = 0;
+  List<Mission> missions = [];
+  List<ScheduleEntry> schedule = [];
+  Map<String, dynamic>? _places, _loc;
+  DateTime? locUpdatedAt;
+
+  final List<StreamSubscription> _subs = [];
+  StreamSubscription? _sub, _gps;
+  Timer? _timer;
+  bool sharingLocation = false;
+
+  bool get isParent => profile?.isParent ?? false;
+
+  // ── 귀가 정보 ──
+  Commute? get commute {
+    if (demo) return _demoCommute;
+    final p = _places, l = _loc;
+    if (p == null || l == null) return null;
+    if (p['work_lat'] == null || p['home_lat'] == null) return null;
+    double d(String k) => (p[k] as num).toDouble();
+    final total = distanceMeters(
+      d('work_lat'),
+      d('work_lng'),
+      d('home_lat'),
+      d('home_lng'),
+    );
+    final rest = distanceMeters(
+      (l['lat'] as num).toDouble(),
+      (l['lng'] as num).toDouble(),
+      d('home_lat'),
+      d('home_lng'),
+    );
+    return Commute(
+      totalMeters: total,
+      remainingMeters: rest.clamp(0, total).toDouble(),
+    );
+  }
+
+  // ── 로그인/가족 ──
+  Future<void> refresh() async {
+    final r = repo!;
+    if (r.userId == null) {
+      _cancel();
+      profile = null;
+      stage = Stage.signedOut;
+      notifyListeners();
+      return;
+    }
+    try {
+      profile = await r.profile();
+      if (profile == null) {
+        stage = Stage.needFamily;
+      } else {
+        await _load(profile!);
+        stage = Stage.ready;
+      }
+    } catch (e) {
+      error = '$e';
+    }
+    notifyListeners();
+  }
+
+  Future<void> _load(Profile p) async {
+    _cancel();
+    final r = repo!, f = p.familyId;
+    inviteCode = await r.inviteCode(f);
+    childName = (await r.otherName(f, 'child')) ?? '아이';
+    parentName = (await r.otherName(f, 'parent')) ?? '부모';
+    void on<T>(Stream<T> s, void Function(T) fn) => _subs.add(
+      s.listen((v) {
+        fn(v);
+        notifyListeners();
+      }),
+    );
+    on(r.missions(f), (v) => missions = v);
+    on(r.schedule(f), (v) => schedule = v);
+    on(r.balance(f), (v) => balance = v);
+    on(r.places(f), (v) => _places = v);
+    on(r.parentLocation(f), (v) {
+      _loc = v;
+      locUpdatedAt = v == null ? null : DateTime.tryParse('${v['updated_at']}');
+    });
+  }
+
+  void _cancel() {
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _subs.clear();
+    _gps?.cancel();
+    _gps = null;
+    sharingLocation = false;
+  }
+
+  void fail(String msg) {
+    error = msg;
+    notifyListeners();
+  }
+
+  Future<T?> _guard<T>(Future<T> Function() f) async {
+    error = null;
+    try {
+      return await f();
+    } on AuthException catch (e) {
+      error = e.message;
+    } on PostgrestException catch (e) {
+      error = e.message;
+    } catch (e) {
+      error = '$e';
+    }
+    notifyListeners();
+    return null;
+  }
+
+  Future<void> signIn(String e, String pw) async {
+    await _guard(() => repo!.signIn(e, pw));
+    await refresh();
+  }
+
+  Future<void> signUp(String e, String pw) async {
+    await _guard(() => repo!.signUp(e, pw));
+    await refresh();
+  }
+
+  Future<void> signOut() async {
+    await repo?.signOut();
+    await refresh();
+  }
+
+  Future<void> createFamily(String name) async {
+    await _guard(() => repo!.createFamily(name));
+    await refresh();
+  }
+
+  Future<void> joinFamily(String code, String name, String role) async {
+    await _guard(() => repo!.joinFamily(code, name, role));
+    await refresh();
+  }
+
+  // ── 아이 ──
+  Future<void> toggleMission(Mission m) async {
+    if (m.done) return; // 완료 취소 불가(용돈 중복 적립 방지)
+    if (demo) {
+      m.done = true;
+      balance += m.reward;
+      notifyListeners();
+      return;
+    }
+    await _guard(() => repo!.completeMission(m.id!));
+  }
+
+  // ── 부모 ──
+  Future<void> addMission(String title, int reward, List<String> items) =>
+      _guard(() => repo!.addMission(profile!.familyId, title, reward, items));
+
+  Future<void> addSchedule(ScheduleEntry e) =>
+      _guard(() => repo!.addSchedule(profile!.familyId, e));
+
+  Future<void> payAllowance(int amount, String reason) =>
+      _guard(() => repo!.payAllowance(profile!.familyId, amount, reason));
+
+  Future<bool> _ensureGps() async {
+    var perm = await Geolocator.checkPermission();
+    if (perm == LocationPermission.denied) {
+      perm = await Geolocator.requestPermission();
+    }
+    final ok =
+        perm == LocationPermission.whileInUse ||
+        perm == LocationPermission.always;
+    if (!ok) {
+      error = '위치 권한이 필요해요';
+      notifyListeners();
+    }
+    return ok;
+  }
+
+  /// 지금 위치를 회사/집으로 저장한다. which: 'work' | 'home'
+  Future<void> setPlaceHere(String which) async {
+    if (!await _ensureGps()) return;
+    final p = await Geolocator.getCurrentPosition();
+    await _guard(
+      () => repo!.setPlace(profile!.familyId, which, p.latitude, p.longitude),
+    );
+  }
+
+  /// 귀가 위치 공유 켜기/끄기.
+  Future<void> setSharing(bool on) async {
+    _gps?.cancel();
+    _gps = null;
+    sharingLocation = false;
+    if (on && await _ensureGps()) {
+      sharingLocation = true;
+      _gps =
+          Geolocator.getPositionStream(
+            locationSettings: const LocationSettings(distanceFilter: 50),
+          ).listen(
+            (p) => _guard(
+              () => repo!.publishLocation(
+                profile!.familyId,
+                p.latitude,
+                p.longitude,
+              ),
+            ),
+          );
+    }
+    notifyListeners();
+  }
+
+  // ── 데모 ──
+  Commute? _demoCommute;
+  void _startDemo() {
+    stage = Stage.ready;
+    childName = '하준';
+    parentName = '엄마';
+    balance = 3000;
+    _demoCommute = Commute(totalMeters: 12000, remainingMeters: 9000);
+    missions = [
+      Mission(title: '수학 문제집 2쪽 풀기', items: ['수학 문제집', '연필'], reward: 500),
+      Mission(title: '빨래 개기', reward: 1000),
+      Mission(title: '내일 영어학원 가방 챙기기', items: ['영어 교재', '단어장']),
+    ];
+    schedule = [
+      for (final d in [1, 3, 5])
+        ScheduleEntry(
+          weekday: d,
+          startMin: 960,
+          endMin: 1050,
+          title: '영어학원',
+          bring: ['영어 교재', '단어장'],
+        ),
+      for (final d in [2, 4])
+        ScheduleEntry(
+          weekday: d,
+          startMin: 930,
+          endMin: 1020,
+          title: '태권도',
+          bring: ['도복'],
+        ),
+    ];
     _timer = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (!commute.arrived) {
-        commute.remainingMeters = (commute.remainingMeters - 120).clamp(
-          0,
-          commute.totalMeters,
-        );
+      final c = _demoCommute!;
+      if (!c.arrived) {
+        c.remainingMeters = (c.remainingMeters - 120)
+            .clamp(0, c.totalMeters)
+            .toDouble();
         notifyListeners();
       }
     });
-  }
-  Timer? _timer;
-
-  String childName = '하준';
-  String parentName = '엄마';
-  int balance = 3000;
-
-  final commute = Commute(totalMeters: 12000, remainingMeters: 9000);
-
-  final missions = <Mission>[
-    Mission(title: '수학 문제집 2쪽 풀기', items: ['수학 문제집', '연필'], reward: 500),
-    Mission(title: '빨래 개기', reward: 1000),
-    Mission(title: '내일 영어학원 가방 챙기기', items: ['영어 교재', '단어장'], reward: 0),
-  ];
-
-  final schedule = <ScheduleEntry>[
-    for (final d in [1, 3, 5])
-      ScheduleEntry(
-        weekday: d,
-        startMin: 16 * 60,
-        endMin: 17 * 60 + 30,
-        title: '영어학원',
-        bring: ['영어 교재', '단어장'],
-      ),
-    for (final d in [2, 4])
-      ScheduleEntry(
-        weekday: d,
-        startMin: 15 * 60 + 30,
-        endMin: 17 * 60,
-        title: '태권도',
-        bring: ['도복'],
-      ),
-  ];
-
-  void toggleMission(Mission m) {
-    m.done = !m.done;
-    balance += m.done ? m.reward : -m.reward;
-    notifyListeners();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _sub?.cancel();
+    _cancel();
     super.dispose();
   }
 }

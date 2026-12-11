@@ -1,0 +1,150 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'models.dart';
+
+class Profile {
+  Profile(this.userId, this.familyId, this.role, this.name);
+  final String userId, familyId, role, name;
+  bool get isParent => role == 'parent';
+}
+
+/// Supabase 접근을 한곳에 모은 계층.
+class Repo {
+  Repo(this.db);
+  final SupabaseClient db;
+
+  String? get userId => db.auth.currentUser?.id;
+
+  Future<void> signUp(String email, String pw) =>
+      db.auth.signUp(email: email, password: pw);
+  Future<void> signIn(String email, String pw) =>
+      db.auth.signInWithPassword(email: email, password: pw);
+  Future<void> signOut() => db.auth.signOut();
+
+  Future<String> createFamily(String name) async =>
+      (await db.rpc('create_family', params: {'p_name': name})) as String;
+  Future<void> joinFamily(String code, String name, String role) => db.rpc(
+    'join_family',
+    params: {'p_code': code, 'p_name': name, 'p_role': role},
+  );
+
+  Future<Profile?> profile() async {
+    final id = userId;
+    if (id == null) return null;
+    final r = await db.from('members').select().eq('user_id', id).maybeSingle();
+    if (r == null) return null;
+    return Profile(id, r['family_id'], r['role'], r['display_name']);
+  }
+
+  Future<String> inviteCode(String familyId) async => (await db
+      .from('families')
+      .select('invite_code')
+      .eq('id', familyId)
+      .single())['invite_code'];
+
+  Future<String?> otherName(String familyId, String role) async {
+    final r = await db
+        .from('members')
+        .select('display_name')
+        .eq('family_id', familyId)
+        .eq('role', role)
+        .limit(1);
+    return r.isEmpty ? null : r.first['display_name'] as String;
+  }
+
+  // ── 실시간 스트림 ──
+  Stream<List<Mission>> missions(String f) => db
+      .from('missions')
+      .stream(primaryKey: ['id'])
+      .eq('family_id', f)
+      .order('created_at')
+      .map(
+        (rows) => [
+          for (final r in rows)
+            Mission(
+              id: r['id'],
+              title: r['title'],
+              items: List<String>.from(r['items'] ?? const []),
+              reward: r['reward'],
+              done: r['done'],
+            ),
+        ],
+      );
+
+  Stream<List<ScheduleEntry>> schedule(String f) => db
+      .from('schedule')
+      .stream(primaryKey: ['id'])
+      .eq('family_id', f)
+      .map(
+        (rows) => [
+          for (final r in rows)
+            ScheduleEntry(
+              weekday: r['weekday'],
+              startMin: r['start_min'],
+              endMin: r['end_min'],
+              title: r['title'],
+              bring: List<String>.from(r['bring'] ?? const []),
+            ),
+        ],
+      );
+
+  Stream<Map<String, dynamic>?> places(String f) => db
+      .from('places')
+      .stream(primaryKey: ['family_id'])
+      .eq('family_id', f)
+      .map((r) => r.isEmpty ? null : r.first);
+
+  Stream<Map<String, dynamic>?> parentLocation(String f) => db
+      .from('parent_location')
+      .stream(primaryKey: ['family_id'])
+      .eq('family_id', f)
+      .map((r) => r.isEmpty ? null : r.first);
+
+  Stream<int> balance(String f) => db
+      .from('allowance_log')
+      .stream(primaryKey: ['id'])
+      .eq('family_id', f)
+      .map((rows) => rows.fold<int>(0, (s, r) => s + (r['amount'] as int)));
+
+  // ── 쓰기 ──
+  Future<void> completeMission(String id) =>
+      db.rpc('complete_mission', params: {'p_id': id});
+
+  Future<void> addMission(
+    String f,
+    String title,
+    int reward,
+    List<String> items,
+  ) => db.from('missions').insert({
+    'family_id': f,
+    'title': title,
+    'reward': reward,
+    'items': items,
+  });
+
+  Future<void> addSchedule(String f, ScheduleEntry e) =>
+      db.from('schedule').insert({
+        'family_id': f,
+        'weekday': e.weekday,
+        'start_min': e.startMin,
+        'end_min': e.endMin,
+        'title': e.title,
+        'bring': e.bring,
+      });
+
+  Future<void> setPlace(String f, String which, double lat, double lng) => db
+      .from('places')
+      .upsert({'family_id': f, '${which}_lat': lat, '${which}_lng': lng});
+
+  Future<void> publishLocation(String f, double lat, double lng) =>
+      db.from('parent_location').upsert({
+        'family_id': f,
+        'lat': lat,
+        'lng': lng,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      });
+
+  Future<void> payAllowance(String f, int amount, String reason) => db
+      .from('allowance_log')
+      .insert({'family_id': f, 'amount': amount, 'reason': reason});
+}

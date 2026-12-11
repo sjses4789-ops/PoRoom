@@ -1,10 +1,12 @@
 class Mission {
   Mission({
+    this.id,
     required this.title,
     this.items = const [],
     this.reward = 0,
     this.done = false,
   });
+  final String? id;
   final String title;
   final List<String> items; // 준비물
   final int reward; // 용돈(원)
