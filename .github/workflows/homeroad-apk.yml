@@ -1,0 +1,28 @@
+name: homeroad-apk
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/stoic-mendel-9l10yi]
+    paths: ['homeroad/**', '.github/workflows/homeroad-apk.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: homeroad
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - name: Build debug APK (publishable key는 공개용이라 저장소에 있어도 안전)
+        run: >
+          flutter build apk --debug
+          --dart-define=SUPABASE_URL=https://kopnlbyswjjdfwpdawwz.supabase.co
+          --dart-define=SUPABASE_ANON_KEY=sb_publishable_-w2HiEOcDOirAu-jFIp8ow_H7qMBghV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homeroad-debug-apk
+          path: homeroad/build/app/outputs/flutter-apk/app-debug.apk
