@@ -88,11 +88,20 @@ export async function ensureSystemChallenge(
     if (existing.start_date !== window.start || existing.end_date !== window.end) {
       // 새 주/달로 넘어가는 리셋 — 참여 여부도 함께 초기화해서, 지난
       // 기간에 참여했더라도 이번 기간엔 다시 참여해야 하도록 한다.
-      await supabase
-        .from("challenges")
-        .update({ start_date: window.start, end_date: window.end })
-        .eq("id", existing.id);
-      await supabase.from("challenge_participants").delete().eq("challenge_id", existing.id);
+      // 이 행은 처음 만든 사람만 고칠 수 있어서(RLS) 다른 사람이 직접 고치면 0건으로 조용히 실패한다 — 그래서 누구나 부를 수 있는
+      // DB 함수(0077)로 갱신한다. 함수가 아직 없으면(0077 실행 전) 예전 방식(만든 사람일 때만 먹힌다)으로 시도한다.
+      const { error: rollError } = await supabase.rpc("roll_system_challenge", {
+        p_kind: kind,
+        p_start: window.start,
+        p_end: window.end,
+      });
+      if (rollError) {
+        await supabase
+          .from("challenges")
+          .update({ start_date: window.start, end_date: window.end })
+          .eq("id", existing.id);
+        await supabase.from("challenge_participants").delete().eq("challenge_id", existing.id);
+      }
     }
     return existing.id;
   }

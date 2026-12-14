@@ -5,7 +5,7 @@ import { err } from "@/lib/errors";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/rooms";
-import { ensureChallengeTodos } from "@/lib/system-challenges";
+import { ensureChallengeTodos, ensureSystemChallenge, type SystemChallengeKind } from "@/lib/system-challenges";
 import { todayKst, kstDatePlusDays } from "@/lib/time";
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -184,7 +184,19 @@ export async function joinChallenge(challengeId: string): Promise<JoinChallengeR
 
   const today = todayKst();
   if (challenge.end_date && today > challenge.end_date) {
-    return { error: await err("duelEnded") };
+    // 매일/매달 챌린지는 새 주·달이 되면 기간을 새로 써야 하는데, 갱신이 아직 안 됐을 수 있다 — 여기서 갱신하고 다시 확인한다.
+    if (challenge.kind) {
+      await ensureSystemChallenge(supabase, challenge.kind as SystemChallengeKind, user.id);
+      const { data: refreshed } = await supabase
+        .from("challenges")
+        .select("end_date")
+        .eq("id", challengeId)
+        .maybeSingle<{ end_date: string | null }>();
+      if (!refreshed?.end_date || today <= refreshed.end_date) challenge.end_date = refreshed?.end_date ?? null;
+    }
+    if (challenge.end_date && today > challenge.end_date) {
+      return { error: await err("duelEnded") };
+    }
   }
 
   if (challenge.target_position) {
