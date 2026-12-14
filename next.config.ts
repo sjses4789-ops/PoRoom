@@ -5,7 +5,11 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // 꼬바(GGobar) 소개 사이트 — public/ggobar 의 정적 HTML을 /ggobar 주소로 보여 준다.
     return {
-      beforeFiles: [{ source: "/ggobar", destination: "/ggobar/index.html" }],
+      beforeFiles: [
+        { source: "/ggobar", destination: "/ggobar/index.html" },
+        // 꼬바 개인정보 처리방침 — /ggobar/privacy
+        { source: "/ggobar/privacy", destination: "/ggobar/privacy.html" },
+      ],
       afterFiles: [],
       fallback: [],
     };

@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="only light">
-<title>꼬바 — 작업표시줄에 사는 작은 작업 친구</title>
-<meta name="description" content="꼬바(GGobar)는 윈도우 작업표시줄의 빈칸에 사는 작은 친구예요. 글자수, 할 일, 루틴, 날씨를 조용히 챙겨 줘요.">
+<title>꼬바 — 작업표시줄에 사는 작업 친구</title>
+<meta name="description" content="꼬바(GGobar)는 윈도우 작업표시줄에 사는 작업 친구예요. 글자수 계산, 타임라인, 타임랩스 촬영 및 루틴 관리까지. Microsoft Store에서 만나요.">
 <link rel="icon" type="image/png" href="/ggobar/img/favicon.png">
 
 <!--
   ╔══════════════════════════════════════════════════════════════════════════╗
-  ║  ★ 여기만 고치면 돼요 — 다운로드 주소(깃허브 릴리스 등)를 따옴표 안에 넣으세요 ║
-  ║    예)  "https://github.com/내아이디/ggobar/releases/latest/download/GGobar-Setup-0.1.0.exe"  ║
-  ║    비워 두면 버튼은 "곧 만나요" 안내만 보여 줘요.                              ║
+  ║  ★ 여기만 고치면 돼요 — Microsoft Store 앱 페이지 주소를 따옴표 안에 넣으세요 ║
+  ║    예)  "https://apps.microsoft.com/detail/앱아이디"                          ║
+  ║    비워 두면 버튼은 "스토어 준비 중" 안내만 보여 줘요.                          ║
   ╚══════════════════════════════════════════════════════════════════════════╝
 -->
 <script>
-  const DOWNLOAD_URL = "https://github.com/sjses4789-ops/GGobar/releases/download/1.0.0/GGobar-Setup-0.1.0.exe";                       // ★ 다운로드 주소 (설치 파일 .exe)
-  const VERSION_TEXT = "v0.1.0 · Windows 10 / 11";  // 버튼 아래 작은 글
+  const STORE_URL = "https://apps.microsoft.com/detail/9MSTCP4L4CPX";                       // ★ Microsoft Store 앱 페이지 주소
+  const VERSION_TEXT = "Microsoft Store에서 받아요 · Windows 10 / 11";  // 버튼 아래 작은 글
   const POMOWRITER_URL = "https://pomowriter.oopy.io/"; // 포라(PomoWriter) 홈페이지
 </script>
 
@@ -61,6 +61,9 @@
   .btn-soft { background: var(--pill); color: var(--ink); }
   .btn-line { background: transparent; border-color: var(--line-strong); color: var(--ink); }
   .btn-sm { padding: 8px 16px; font-size: 13px; }
+  .btn .ico { display: inline-block; margin-right: 7px; vertical-align: -3px; } .btn-sm { white-space: nowrap; }
+  .perks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin: 22px auto 0; padding: 0; list-style: none; font-size: 13.5px; color: #c9c9d1; }
+  .perks li::before { content: "✓"; margin-right: 6px; color: #fff; }
   .btn-lg { padding: 16px 32px; font-size: 17px; }
 
   /* ── 위쪽 띠 ── */
@@ -160,6 +163,11 @@
   .show { background: var(--bg-deep); border-radius: 28px; padding: 36px 28px 44px; display: flex; justify-content: center; }
   .show .bubble { width: min(340px, 100%); }
   @media (max-width: 860px) { .feature { grid-template-columns: 1fr; gap: 24px; margin-bottom: 56px; } .feature.flip .copy { order: 0; } }
+  .feature.wide { grid-template-columns: .8fr 1.2fr; gap: 44px; }
+  .show.vid { padding: 0; overflow: hidden; }
+  .demo-vid { display: block; width: 100%; height: auto; max-height: 640px; object-fit: contain; background: var(--bg-deep); }
+  .feature.wide.flip { grid-template-columns: 1.2fr .8fr; }
+  @media (max-width: 860px) { .feature.wide, .feature.wide.flip { grid-template-columns: 1fr; } }
   .caption { text-align: center; font-size: 12px; color: var(--mute); margin-top: 10px; }
 
   .mini-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 8px; }
@@ -192,6 +200,35 @@
   .tl .now::before { content: ""; position: absolute; top: -1px; left: -2px; width: 5.5px; height: 5.5px; border-radius: 50%; background: var(--focus-red); }
   .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 10px; color: #6b6b70; margin: 8px 0; } .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 
+  /* 타임랩스 (앱의 타임랩스 창과 같은 모양) */
+  .tw { width: min(330px, 100%); }
+  .tw .head { display: flex; justify-content: space-between; color: #6b6b70; font-size: 13px; font-weight: 600; margin-bottom: 6px; } .tw .head span:last-child { font-weight: 400; font-size: 15px; }
+  .tw .t { font-size: 12px; font-weight: 500; margin: 12px 0 8px; } .tw .t.first { margin-top: 4px; }
+  .tw .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tw .c { border: 1px solid #c9c9ce; border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 500; line-height: 1.4; background: #fff; }
+  .tw .c.on { background: #111; color: #fff; border-color: #111; }
+  .tw .n { font-size: 10px; color: #6b6b70; margin-top: 7px; }
+  .tw .path { font-size: 11px; margin: 0 0 8px; word-break: break-all; }
+  .tw .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; } .tw .c, .tw .p { white-space: nowrap; }
+  .tw .p { border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 500; background: #e9e9ec; color: #111; }
+  .tw .p.rec { display: block; margin: 0; background: #a73323; color: #fff; transition: transform .15s, background .15s; }
+  .tw .p.rec.press { transform: scale(.93); background: #8a2a1c; }
+  /* 타임랩스 녹화 예시(눌러서 녹화 → 영상이 만들어지는 움직이는 그림) */
+  .tlx { position: relative; width: min(330px, 100%); }
+  .tlx .tw { width: 100%; }
+  .tlx .tlx-live { position: absolute; inset: 0; width: auto; display: flex; flex-direction: column; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .tlx[data-state="rec"] .tlx-live { opacity: 1; }
+  .tlx-live .top { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .tlx-live .dot { width: 10px; height: 10px; border-radius: 50%; background: #a73323; animation: tlxBlink 1s steps(2, start) infinite; }
+  .tlx-live .tm { margin-left: auto; font-weight: 400; color: #6b6b70; font-variant-numeric: tabular-nums; }
+  .tlx-live video { display: block; width: 100%; aspect-ratio: 1280 / 1050; background: #f3f3ef; border-radius: 10px; border: 1px solid #d8d8dc; object-fit: cover; }
+  .tlx-live .foot { margin-top: 14px; min-height: 84px; text-align: center; }
+  .tlx-live .foot .stop { display: inline-block; border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 500; background: #e9e9ec; color: #111; }
+  .tlx-cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 3; pointer-events: none; opacity: 0; transition: left .9s cubic-bezier(.4,0,.2,1), top .9s cubic-bezier(.4,0,.2,1), opacity .3s; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+  .tlx[data-state="idle"] .tlx-cursor.on { opacity: 1; }
+  @keyframes tlxBlink { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { .tlx-live .dot { animation: none; } }
+
   /* 루틴 */
   .wk { display: grid; grid-template-columns: 1fr repeat(7, 22px); gap: 6px 4px; align-items: center; font-size: 11px; }
   .wk .d { text-align: center; color: #6b6b70; font-size: 10px; line-height: 1.2; } .wk .sat { color: #6e9ad6; } .wk .sun { color: #dd7f7f; }
@@ -208,7 +245,7 @@
   .ms { display: grid; grid-template-columns: repeat(8, 22px); grid-auto-rows: 22px; gap: 2px; }
   .ms i { border-radius: 5px; background: #d9d9de; border: 1px solid #c3c3c9; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; font-weight: 800; }
   .ms i.o { background: #f6f6f8; border-color: #f6f6f8; } .ms .n1 { color: #3e6da8; } .ms .n2 { color: #4e8f5a; } .ms .n3 { color: #e8412b; }
-  .share { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-size: 12px; background: #f2f2f4; border-radius: 12px; padding: 8px 12px; } .share img { width: 18px; height: 18px; border-radius: 5px; }
+  .share { margin-top: 14px; display: flex; align-items: center; gap: 10px; font-size: 12px; background: #f2f2f4; border-radius: 12px; padding: 8px 12px; } .share img { width: 18px; height: 18px; border-radius: 5px; } .share span { min-width: 0; overflow-wrap: anywhere; } .feature > div { min-width: 0; }
 
   /* ── 사용 방법 ── */
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; counter-reset: s; }
@@ -236,6 +273,8 @@
   footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
   footer .btn-line { border-color: #44444c; color: #e6e6ea; }
   footer b { color: #e6e6ea; }
+  footer .foot-link { display: inline-block; margin-top: 6px; color: #b9b9c2; text-decoration: underline; text-underline-offset: 3px; }
+  footer .foot-link:hover { color: #fff; }
 
   .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: #111; color: #fff; padding: 12px 20px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 50; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -250,13 +289,12 @@
     <nav>
       <a href="#characters">캐릭터</a>
       <a href="#features">기능</a>
-      <a href="#how">시작하기</a>
     </nav>
     <div class="actions">
       <!-- 포라(PomoWriter) 홈페이지로 이동 — 위쪽 버튼 -->
       <a class="btn btn-line btn-sm js-pomowriter" href="https://pomowriter.oopy.io/" target="_blank" rel="noopener">포라(PomoWriter)</a>
       <!-- ★ 다운로드 버튼(위쪽) — 주소는 위쪽 DOWNLOAD_URL 한 곳에서만 고치면 모든 다운로드 버튼에 들어가요 -->
-      <a class="btn btn-primary btn-sm js-download" href="#download">다운로드</a>
+      <a class="btn btn-primary btn-sm js-download" href="#download"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="2.5" width="9.2" height="9.2" fill="#F25022"/><rect x="12.3" y="2.5" width="9.2" height="9.2" fill="#7FBA00"/><rect x="2.5" y="12.3" width="9.2" height="9.2" fill="#00A4EF"/><rect x="12.3" y="12.3" width="9.2" height="9.2" fill="#FFB900"/></svg>Microsoft Store</a>
     </div>
   </div>
 </header>
@@ -268,15 +306,14 @@
   <div class="wrap">
     <div>
       <p class="eyebrow">GGOBAR · 윈도우 작업표시줄 친구</p>
-      <h1>작업표시줄 빈칸에<br>사는 <em>작은 작업 친구</em></h1>
-      <p class="lead">꼬바는 내 작업을 가리지 않고, 작업표시줄의 비어 있는 자리에서 조용히 지켜봐요.
-        오늘 몇 자를 썼는지, 할 일은 무엇인지, 날씨는 어떤지 — 필요할 때 작은 말풍선으로만 알려 줘요.</p>
+      <h1>작업표시줄에<br>사는 <em>작업 친구</em></h1>
+      <p class="lead">글자수 계산, 타임라인, 타임랩스 촬영 및 루틴 관리까지</p>
       <div class="cta">
         <!-- ★ 다운로드 버튼(첫 화면) -->
-        <a class="btn btn-primary btn-lg js-download" href="#download">꼬바 데려오기</a>
+        <a class="btn btn-primary btn-lg js-download" href="#download"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="2.5" width="9.2" height="9.2" fill="#F25022"/><rect x="12.3" y="2.5" width="9.2" height="9.2" fill="#7FBA00"/><rect x="2.5" y="12.3" width="9.2" height="9.2" fill="#00A4EF"/><rect x="12.3" y="12.3" width="9.2" height="9.2" fill="#FFB900"/></svg>Microsoft Store에서 받기</a>
         <a class="btn btn-soft btn-lg" href="#features">기능 보기</a>
       </div>
-      <p class="meta js-version">v0.1.0 · Windows 10 / 11</p>
+      <p class="meta js-version">Microsoft Store에서 받아요 · Windows 10 / 11</p>
     </div>
 
     <div class="stage" aria-label="작업표시줄에 사는 꼬바와 시작 인사 말풍선 예시">
@@ -323,53 +360,79 @@
       <div class="char"><div class="img"><img src="/ggobar/img/char_panda.png" alt="판다" loading="lazy"></div><h3>판다</h3><p>대나무를 좋아해요</p></div>
       <div class="char"><div class="img"><img src="/ggobar/img/char_sheep.png" alt="양" loading="lazy"></div><h3>양</h3><p>당근을 좋아해요</p></div>
     </div>
-    <p class="char-note">우클릭 메뉴의 <b>캐릭터</b>에서 언제든 바꿀 수 있어요. 캐릭터를 누르면 점프하거나 하트 눈을 하거나 윙크해요.</p>
   </div>
 </section>
 
 <!-- ═══════════ 기능 ═══════════ -->
 <section id="features">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">FEATURES</p><h2>작지만 하루에 필요한 것들</h2>
-      <p>캐릭터를 우클릭하면 작은 메뉴가 열리고, 모든 기능은 같은 모양의 말풍선으로 열려요. 쓰다 안 쓰면 말풍선은 캐릭터 머리 위로 조용히 닫혀요.</p></div>
+    <div class="sec-head"><p class="eyebrow">FEATURES</p><h2>작지만 하루에 필요한 것들</h2></div>
 
     <!-- 글자수 -->
-    <div class="feature">
+    <div class="feature wide">
       <div class="copy"><p class="eyebrow">WORD COUNT</p><h3>오늘 몇 자 썼는지, 한 줄로</h3>
-        <p>작품과 회차를 고르고 지금 글자수만 적으면, 늘어난 만큼이 오늘 기록에 더해져요. 목표를 채우면 꼬바가 폭죽을 터뜨려 축하해요.</p>
-        <ul><li>작품·회차별 누적 글자수를 기억해요</li><li>지운 글자는 오늘 글자수에서 빼지 않아요</li><li>하루 목표 게이지와 연속 출석일</li></ul></div>
-      <div><div class="show"><div class="bubble">
-        <div><span class="count-big">2,000<small>자</small></span><span class="goal">목표 3,000자</span></div>
-        <div class="bar"><i style="width:66%"></i></div>
-        <div class="label">작품</div><span class="chip on">달빛 아래</span><span class="chip">겨울 연가</span><span class="chip">+ 작품</span>
-        <div class="label">회차</div><div style="font-weight:700;font-size:15px">‹ &nbsp;8화 &nbsp;›</div>
-        <div class="rec"><span style="color:#6b6b70">8화 최근 글자수</span><b>1,506자</b></div>
-        <div class="field"><span>현재 글자수를 입력하세요</span><span class="pill" style="padding:3px 12px">기록</span></div>
-      </div></div><p class="caption">화면 예시</p></div>
+        <p>작품과 회차별로 쓴 글자수를 모아 주고, 목표를 채우면 꼬바가 폭죽으로 축하해 줘요.</p>
+        <ul><li>작품·회차별 누적 글자수</li><li>하루 목표 게이지와 연속 출석일</li></ul></div>
+      <div><div class="show vid"><video class="demo-vid" muted loop playsinline preload="metadata" poster="/ggobar/video/demo-wordcount.jpg" aria-label="실제 화면을 녹화한 예시"><source src="/ggobar/video/demo-wordcount.webm" type="video/webm"></video></div><p class="caption">실제 화면을 녹화한 예시 · 예시 데이터</p></div>
     </div>
 
     <!-- 통계 -->
-    <div class="feature flip">
+    <div class="feature wide flip">
       <div class="copy"><p class="eyebrow">STATS</p><h3>내 하루의 모양을 한눈에</h3>
-        <p>일·월·연으로 넘겨 보며 집중 시간, 글자수, 작업 시간을 막대와 점선 하나로 봐요. 그래프에 마우스를 올리면 그 시간대의 숫자가 보여요.</p>
+        <p>집중 시간, 글자수, 작업 시간을 일·월·연 단위로 한눈에 돌아봐요.</p>
         <ul><li>평균 대비 +/− 글자수</li><li>쓴 프로그램별 집필 시간</li><li>뽀모도로 집중 시간과 횟수</li></ul></div>
-      <div><div class="show"><div class="bubble">
-        <div class="tiles"><div class="tile"><small>집중 시간</small><b>1시간 40분</b></div><div class="tile"><small>평균 대비</small><b>+320자</b></div><div class="tile"><small>오늘의 글자수</small><b>2,320자</b></div></div>
-        <svg class="chart" viewBox="0 0 300 120" preserveAspectRatio="none">
-          <g stroke="#e4e4e8" stroke-width="1"><path d="M0 110H300"/></g>
-          <g fill="#6e9bc7" opacity=".85"><rect x="46" y="70" width="9" height="40" rx="1"/><rect x="58" y="48" width="9" height="62" rx="1"/><rect x="118" y="82" width="9" height="28" rx="1"/><rect x="130" y="40" width="9" height="70" rx="1"/><rect x="190" y="60" width="9" height="50" rx="1"/><rect x="202" y="88" width="9" height="22" rx="1"/><rect x="250" y="72" width="9" height="38" rx="1"/></g>
-          <path d="M6 108L52 80L96 100L134 30L168 96L204 64L252 88L294 104" fill="none" stroke="#e8412b" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
-          <circle cx="134" cy="30" r="3.2" fill="#e8412b"/>
-        </svg>
-        <div style="display:flex;justify-content:space-between;font-size:9.5px;color:#6b6b70;margin-top:4px"><span>0</span><span>6</span><span>12</span><span>18</span><span>24시</span></div>
-      </div></div><p class="caption">화면 예시</p></div>
+      <div><div class="show vid"><video class="demo-vid" muted loop playsinline preload="metadata" poster="/ggobar/video/demo-stats.jpg" aria-label="실제 화면을 녹화한 예시"><source src="/ggobar/video/demo-stats.webm" type="video/webm"></video></div><p class="caption">실제 화면을 녹화한 예시 · 예시 데이터</p></div>
     </div>
 
     <!-- 타임라인 -->
-    <div class="feature">
+    <div class="feature wide">
       <div class="copy"><p class="eyebrow">TIMELINE</p><h3>오늘은 어떻게 흘렀을까</h3>
-        <p>한 줄이 한 시간, 한 칸이 5분인 시간표에 내가 쓴 프로그램과 일지에 적은 작업 시간이 자동으로 칠해져요. 지금 시각은 그 줄 안의 정확한 분 위치에 붉은 선으로 보여요.</p>
-        <ul><li>프로그램마다 다른 색이 자동으로</li><li>카드를 눌러 시간 수정·삭제</li><li>직접 적는 기록(+ 추가)도 가능</li></ul></div>
+        <p>내가 쓴 프로그램과 작업 시간이 하루 시간표에 자동으로 칠해져요.</p>
+        <ul><li>모든 프로그램을 기록하고, 보기에서 집필 프로그램만 골라 볼 수 있어요</li><li>AI 프로그램·AI 사이트 사용은 붉은색으로 표시</li></ul></div>
+      <div><div class="show vid"><video class="demo-vid" muted loop playsinline preload="metadata" poster="/ggobar/video/demo-timeline.jpg" aria-label="실제 화면을 녹화한 예시"><source src="/ggobar/video/demo-timeline.webm" type="video/webm"></video></div><p class="caption">실제 화면을 녹화한 예시 · 예시 데이터</p></div>
+    </div>
+
+    <!-- 타임랩스 -->
+    <div class="feature flip">
+      <div class="copy"><p class="eyebrow">TIMELAPSE</p><h3>내가 일한 시간을 영상으로</h3>
+        <p>모니터 화면이나 프로그램 창 하나를 골라 녹화하면, 몇 시간의 작업이 몇 분짜리 빨리감기 영상으로 남아요. 글 쓰는 모습을 기록해 두거나 작업 과정을 공유하고 싶을 때 쓰세요.</p></div>
+      <div><div class="show"><div class="tlx" id="tlx" data-state="idle">
+        <div class="bubble tw">
+          <div class="head"><span>타임랩스</span><span>×</span></div>
+          <div class="t first">무엇을 녹화할까요?</div>
+          <div class="row"><span class="c on">모니터 1</span><span class="c">모니터 2</span><span class="c">프로그램 창 &nbsp;▾</span></div>
+          <div class="t">선명도</div>
+          <div class="row"><span class="c">선명한</span><span class="c">모자이크</span><span class="c on">흐릿한</span></div>
+          <div class="n">뿌연 안개가 낀 것처럼 흐릿하게 담아요.</div>
+          <div class="t">얼마나 빠르게?</div>
+          <div class="row"><span class="c">×10</span><span class="c on">×30</span><span class="c">×60</span><span class="c">×120</span></div>
+          <div class="n">1시간 녹화 → 약 2분 영상</div>
+          <div class="t">저장 위치</div>
+          <div class="path">C:\Users\사용자\Videos\GGobar</div>
+          <div class="row"><span class="c">위치 바꾸기</span></div>
+          <div class="n">영상은 그 안의 연도·월 폴더에 저장돼요.</div>
+          <div class="btns"><span class="p rec" id="tlxBtn">◉ 녹화 시작</span><span class="p">폴더 열기</span></div>
+        </div>
+        <div class="bubble tw tlx-live" aria-hidden="true">
+          <div class="top"><i class="dot"></i><span>녹화 중</span><span class="tm" id="tlxTm">00:00</span></div>
+          <video id="tlxVid" muted playsinline preload="auto" poster="/ggobar/video/timelapse-sample.jpg"><source src="/ggobar/video/timelapse-sample.webm" type="video/webm"></video>
+          <div class="foot">
+            <div class="row" style="justify-content:center;margin-bottom:12px"><span class="c on">모니터 1</span><span class="c on">흐릿한</span><span class="c on">×30</span></div><span class="stop">■ 녹화 중지</span>
+          </div>
+        </div>
+        <svg class="tlx-cursor" id="tlxCur" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 9-6.5 1.8L9.6 19.5 4 2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div></div><p class="caption">화면 예시 · 꼬바 타임랩스로 만든 영상이에요 (흐릿한 선명도)</p></div>
+    </div>
+
+    <!-- 증명·공유 -->
+    <div class="feature">
+      <div class="copy"><p class="eyebrow">PROOF &amp; SHARE</p><h3>AI 대필이 아니라는, 내 작업의 증거</h3>
+        <p>타임라인과 타임랩스는 내가 직접 쓴 과정을 그대로 남겨요. “AI가 대신 써 준 게 아니에요”를 보여 줄 증빙 자료를 모을 때 써 보세요.</p>
+        <ul>
+          <li><b>타임라인</b> — 내가 쓴 프로그램이 시간표에 차곡차곡 기록돼요. AI 프로그램이나 AI 사이트를 쓴 시간은 붉은색으로 따로 표시되니, 붉은 칸이 없다는 것으로 <b>AI를 사용하지 않았음을 증명</b>하는 자료가 돼요</li>
+          <li><b>타임랩스</b> — 내가 <b>직접 타이핑하는 모습</b>을 영상으로 기록해요. AI 대필이 아니라는 <b>증거 영상</b>으로 남겨 두세요</li>
+          <li>SNS에 작업 기록으로 공유할 수도 있어요</li>
+        </ul></div>
       <div><div class="show"><div class="bubble">
         <div class="legend"><span><i style="background:#f3a0c0"></i>한글</span><span><i style="background:#8cb8ff"></i>pomowriter</span><span><i style="background:#8edca6"></i>일지 작업 시간</span></div>
         <div class="tl"><div class="hours"><span>09</span><span></span><span></span><span>12</span><span></span><span></span><span>15</span><span></span><span></span><span>18</span></div>
@@ -378,18 +441,16 @@
             <div class="blk" style="top:19px;left:0;width:30%;background:rgba(243,160,192,.55);border:1px solid rgba(243,160,192,.9)">한글</div>
             <div class="blk" style="top:55px;left:20%;width:42%;background:rgba(140,184,255,.55);border:1px solid rgba(140,184,255,.9)">pomowriter</div>
             <div class="blk" style="top:91px;left:38%;width:55%;background:rgba(243,160,192,.55);border:1px solid rgba(243,160,192,.9)">한글</div>
-            <div class="blk" style="top:109px;left:0;width:22%;background:rgba(243,160,192,.55);border:1px solid rgba(243,160,192,.9)"></div>
             <div class="blk" style="top:145px;left:55%;width:30%;background:rgba(142,220,166,.6);border:1px solid rgba(142,220,166,.95)">일지 · 달빛 아래</div>
-            <div class="now" style="top:126px;left:63%"></div>
           </div></div>
-      </div></div><p class="caption">화면 예시</p></div>
+        <div class="share"><img src="/ggobar/img/icon.png" alt=""> <span><b>GGobar_timelaps_20261201_01_1430_1520.mp4</b><br>타임랩스 영상 · 붉은 칸 없는 하루</span></div>
+      </div></div><p class="caption">화면 예시 · 꼬바의 기록은 참고용 자료이며 공식 증명서는 아니에요</p></div>
     </div>
 
     <!-- 루틴 -->
     <div class="feature flip">
-      <div class="copy"><p class="eyebrow">ROUTINE</p><h3>매일의 작은 약속</h3>
-        <p>아침 루틴, 저녁 루틴처럼 단계를 만들어 두면 주간 표에서 바로 체크해요. 오른쪽 달력에는 날마다 얼마나 지켰는지가 동그란 링으로 차올라요.</p>
-        <ul><li>요일별로 하는 루틴을 따로 정해요</li><li>토요일은 파랑, 일요일은 빨강으로 한눈에</li><li>이번 주·이달 평균 달성도</li></ul></div>
+      <div class="copy"><p class="eyebrow">ROUTINE</p><h3>망가지기 쉬운 건강, 꼬바가 루틴으로 잡아줘요</h3>
+        <p>글에 빠지다 보면 물 한 잔, 스트레칭 같은 작은 건강 습관부터 무너지기 마련이에요. 꼬바가 아침·저녁 루틴으로 매일 챙겨 드려요.</p></div>
       <div><div class="show"><div class="bubble" style="width:min(360px,100%)">
         <span class="chip on">아침 루틴 &nbsp;2/3</span><span class="chip">저녁 루틴</span>
         <div class="wk" style="margin-top:8px">
@@ -413,9 +474,7 @@
 
     <!-- 게임 -->
     <div class="feature">
-      <div class="copy"><p class="eyebrow">GAMES</p><h3>쉬는 시간의 테트리스와 지뢰찾기</h3>
-        <p>머리를 식힐 땐 말풍선으로 게임을 열어요. 게임은 화상 채팅·화면 공유의 <b>창 목록에 따로 올라와서</b>, 함께 작업하는 친구들과 같이 구경하거나 대결할 수 있어요.</p>
-        <ul><li>테트리스 — 다음 블록 5개, 착지 그림자, 점수에 따라 빨라져요</li><li>지뢰찾기 — 좌우 동시 클릭으로 주변 한꺼번에 열기</li><li>최고 점수·최고 기록을 기억해요</li></ul></div>
+      <div class="copy"><p class="eyebrow">GAMES</p><h3>머리 식힐 수 있는 게임</h3></div>
       <div><div class="show"><div class="bubble" style="width:auto;max-width:100%">
         <div class="games">
           <div class="tet" aria-hidden="true"></div>
@@ -428,26 +487,14 @@
     <!-- 그 밖의 기능 -->
     <div class="sec-head" style="margin:40px 0 20px"><h3 style="font-size:22px">그 밖에도</h3></div>
     <div class="mini-list">
-      <div class="mini"><h4>오늘의 인사</h4><p>켜면 날씨와 오늘 할 일, 글자수 현황을 말풍선으로 알려 줘요.</p></div>
-      <div class="mini"><h4>일지 · 할 일</h4><p>하루를 적고 “내일 할 일”을 쓰면 다음 날 할 일 목록에 저절로 들어가요.</p></div>
-      <div class="mini"><h4>뽀모도로</h4><p>캐릭터 옆 도넛이 남은 시간을 보여 주고, 마지막 1분은 초로 세요.</p></div>
+      <div class="mini"><h4>오늘의 인사</h4><p>날씨와 오늘 할 일, 글자수 현황을 말풍선으로 알려 줘요.</p></div>
+      <div class="mini"><h4>일지 · 할 일</h4><p>하루를 적고, 내일 할 일은 다음 날로 이어 가요.</p></div>
+      <div class="mini"><h4>뽀모도로</h4><p>캐릭터 옆 도넛으로 남은 시간을 한눈에 봐요.</p></div>
       <div class="mini"><h4>날씨</h4><p>기상청 예보로 지금·내일·모레 날씨를 간단히 보여 줘요.</p></div>
-      <div class="mini"><h4>작업 프로그램 시간 재기</h4><p>한글·스크리브너·포라 같은 집필 프로그램을 쓴 시간이 자동으로 기록돼요.</p></div>
-      <div class="mini"><h4>마감 알림</h4><p>작업 프로그램이 아닌 것을 오래 쓰면 “마감이 다가오고 있어요!” 하고 살짝 일깨워요.</p></div>
-      <div class="mini"><h4>백업 · 엑셀 내보내기</h4><p>모든 기록을 백업 파일 하나로, 통계는 엑셀 파일로 내려받아요.</p></div>
+      <div class="mini"><h4>작업 프로그램 시간 재기</h4><p>한글·스크리브너·포라 같은 집필 프로그램을 쓴 시간을 자동으로 재요.</p></div>
+      <div class="mini"><h4>딴짓시 집필 알림</h4><p>작업 프로그램이 아닌 것을 오래 쓰면 “마감이 다가오고 있어요!” 하고 살짝 일깨워요.</p></div>
+      <div class="mini"><h4>백업 · 엑셀 내보내기</h4><p>기록은 백업 파일로, 통계는 엑셀 파일로 내보내요.</p></div>
       <div class="mini"><h4>바이오리듬</h4><p>생년월일로 오늘의 몸·마음·지성 리듬을 가볍게 봐요.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══════════ 시작하기 ═══════════ -->
-<section class="how" id="how">
-  <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">GET STARTED</p><h2>1분이면 충분해요</h2></div>
-    <div class="steps">
-      <div class="step"><h3>설치 파일을 받아요</h3><p>관리자 권한 없이 설치돼요. 설치는 몇 초면 끝나요.</p></div>
-      <div class="step"><h3>꼬바와 인사해요</h3><p>처음 켜면 꼬바가 말풍선으로 인사하고, 사는 곳(날씨)과 하루 목표 글자수를 물어봐요.</p></div>
-      <div class="step"><h3>매일 데리고 다녀요</h3><p>컴퓨터를 켜면 꼬바도 같이 켜져요. 그리고 오늘 몇 자 썼는지만 적어 주세요.</p></div>
     </div>
   </div>
 </section>
@@ -457,12 +504,17 @@
   <div class="wrap">
     <img class="cat" src="/ggobar/img/char_cheese.png" alt="">
     <h2>꼬바를 데려갈 시간이에요</h2>
-    <p>무료로 쓸 수 있어요. 윈도우 작업표시줄이 있는 컴퓨터라면 어디든 함께 갈게요.</p>
+    <p>타임랩스와 타임라인까지 모두 담은 꼬바는 <b>Microsoft Store</b>에서 만나요. 7일 동안 무료로 써 보고, 마음에 들면 4,900원(한 번만 결제)으로 계속 함께해요.</p>
     <div class="cta">
       <!-- ★ 다운로드 버튼(다운로드 구역) -->
-      <a class="btn btn-primary btn-lg js-download" href="#download">GGobar-Setup 다운로드</a>
+      <a class="btn btn-primary btn-lg js-download" href="#download"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="2.5" width="9.2" height="9.2" fill="#F25022"/><rect x="12.3" y="2.5" width="9.2" height="9.2" fill="#7FBA00"/><rect x="2.5" y="12.3" width="9.2" height="9.2" fill="#00A4EF"/><rect x="12.3" y="12.3" width="9.2" height="9.2" fill="#FFB900"/></svg>Microsoft Store에서 받기</a>
     </div>
-    <p class="small js-version">v0.1.0 · Windows 10 / 11</p>
+    <p class="small js-version">Microsoft Store에서 받아요 · Windows 10 / 11</p>
+    <ul class="perks">
+      <li>윈도우 스마트스크린 경고 없이 설치</li>
+      <li>업데이트는 스토어가 알아서</li>
+      <li>결제도 Microsoft Store가 처리</li>
+    </ul>
 
     <div class="need">
       <p>무료 집필 프로그램이 필요하다면?</p>
@@ -471,10 +523,8 @@
     </div>
 
     <div class="faq">
-      <details><summary>윈도우 보호 화면(스마트스크린) 경고가 떠요</summary>
-        <p>아직 코드 서명이 없는 초기 버전이라 처음 받는 분께는 경고가 뜰 수 있어요. “추가 정보 → 실행”으로 설치할 수 있어요.</p></details>
-      <details><summary>지우고 싶을 땐 어떻게 하나요?</summary>
-        <p>윈도우 설정의 앱 목록에서 꼬바를 제거하면 돼요. 기록 파일은 <code>%APPDATA%\GGobar</code> 폴더에 있어요.</p></details>
+      <details><summary>왜 Microsoft Store에서 받나요?</summary>
+        <p>타임랩스를 포함한 꼬바는 Microsoft Store에서 판매해요. 스토어로 설치하면 업데이트가 자동으로 되고, 결제와 7일 무료 체험도 스토어 안에서 한 번에 끝나요.</p></details>
     </div>
   </div>
 </section>
@@ -482,13 +532,13 @@
 
 <footer>
   <div class="wrap">
-    <div><b>꼬바 (GGobar)</b> &nbsp;·&nbsp; 개발자 꼬질<br>작업표시줄에 사는 작은 작업 친구</div>
+    <div><b>꼬바 (GGobar)</b> &nbsp;·&nbsp; 개발자 꼬질<br>작업표시줄에 사는 작업 친구<br><a class="foot-link" href="/ggobar/privacy">개인정보 처리방침</a></div>
     <!-- 포라(PomoWriter) 홈페이지로 이동 — 맨 아래 버튼 -->
     <a class="btn btn-line js-pomowriter" href="https://pomowriter.oopy.io/" target="_blank" rel="noopener">무료 집필 프로그램 포라(PomoWriter) 보러 가기 →</a>
   </div>
 </footer>
 
-<div class="toast" id="toast">다운로드 주소를 준비하고 있어요. 곧 만나요!</div>
+<div class="toast" id="toast">Microsoft Store 등록을 준비하고 있어요. 곧 만나요!</div>
 
 <script>
   // 위쪽 설정값을 화면에 적용
@@ -496,13 +546,58 @@
   document.querySelectorAll(".js-pomowriter").forEach(function (el) { el.href = POMOWRITER_URL; });
   var toast = document.getElementById("toast"), timer;
   document.querySelectorAll(".js-download").forEach(function (el) {
-    if (DOWNLOAD_URL) { el.href = DOWNLOAD_URL; el.setAttribute("download", ""); return; }
+    if (STORE_URL) { el.href = STORE_URL; el.target = "_blank"; el.rel = "noopener"; return; }
     el.addEventListener("click", function (e) {            // 주소가 비어 있으면: 위쪽 버튼은 다운로드 구역으로 이동, 구역 안의 버튼은 안내만 보여 줘요
       if (!el.closest("#download")) return;
       e.preventDefault();
       toast.classList.add("show"); clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove("show"); }, 2400);
     });
   });
+
+  // 타임랩스 예시: 커서가 녹화 시작을 누르면 → 녹화 중(샘플 영상 약 5초) → 곧바로 처음부터 계속 반복
+  (function () {
+    var box = document.getElementById("tlx"), vid = document.getElementById("tlxVid"), btn = document.getElementById("tlxBtn"),
+        cur = document.getElementById("tlxCur"), tm = document.getElementById("tlxTm");
+    if (!box || !vid || !btn || !cur) return;
+    var REAL = 150;                                   // 샘플 영상(5초, ×30)에 담긴 실제 시간(초): 2분 30초
+    var running = false, failed = false, timers = [];
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function clear() { timers.forEach(clearTimeout); timers = []; }
+    function fmt(sec) { sec = Math.round(sec); var m = Math.floor(sec / 60), s = sec % 60; return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+    function place() {                                // 커서를 버튼 위로 옮길 좌표(상자 기준)
+      var b = btn.getBoundingClientRect(), r = box.getBoundingClientRect();
+      return { x: b.left - r.left + b.width * 0.55, y: b.top - r.top + b.height * 0.45, sx: r.width * 0.78, sy: Math.max(40, b.top - r.top - 90) };
+    }
+    function reset() {
+      clear(); box.dataset.state = "idle"; btn.classList.remove("press"); tm.textContent = "00:00";
+      try { vid.pause(); vid.currentTime = 0; } catch (e) {}
+      var p = place(); cur.style.transition = "none"; cur.style.left = p.sx + "px"; cur.style.top = p.sy + "px"; cur.classList.remove("on");
+      void cur.offsetWidth; cur.style.transition = "";
+    }
+    function next() { if (!running || failed) return; reset(); later(cycle, 350); }   // 영상이 끝나면 곧바로 처음으로
+    function cycle() {
+      if (!running || failed) return;
+      reset(); var p = place();
+      later(function () { cur.classList.add("on"); }, 200);
+      later(function () { cur.style.left = p.x + "px"; cur.style.top = p.y + "px"; }, 450);
+      later(function () { btn.classList.add("press"); }, 1450);
+      later(function () {
+        btn.classList.remove("press"); cur.classList.remove("on"); box.dataset.state = "rec";
+        var pr = vid.play(); if (pr && pr.catch) pr.catch(function () { failed = true; reset(); });
+        later(next, 8000);                            // 안전장치: 영상이 안 끝나도 다시 처음으로
+      }, 1700);
+    }
+    vid.addEventListener("timeupdate", function () { if (box.dataset.state === "rec" && vid.duration) tm.textContent = fmt(vid.currentTime / vid.duration * REAL); });
+    vid.addEventListener("ended", function () { if (box.dataset.state === "rec") next(); });
+    vid.addEventListener("error", function () { failed = true; reset(); });
+    if (!("IntersectionObserver" in window)) { running = true; cycle(); return; }
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !running) { running = true; cycle(); }
+        else if (!e.isIntersecting && running) { running = false; reset(); }
+      });
+    }, { threshold: 0.3 }).observe(box);
+  })();
 
   // 테트리스 / 지뢰찾기 그림 채우기
   (function () {
@@ -533,6 +628,17 @@
     }); });
     m.innerHTML = out;
   })();
+</script>
+<script>
+// 화면 예시 영상: 보이는 동안만 반복 재생(움직임 줄이기 설정과 상관없이 짧은 예시라 그대로 보여 준다)
+(function () {
+  var vs = document.querySelectorAll('.demo-vid'); if (!vs.length) return;
+  if (!('IntersectionObserver' in window)) { vs.forEach(function (v) { v.play().catch(function () {}); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
+  }, { threshold: .25 });
+  vs.forEach(function (v) { io.observe(v); });
+})();
 </script>
 </body>
 </html>
