@@ -543,5 +543,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "rankTypingMonthly": "월별",
+  "rankTypingTotal": "총합"
 }

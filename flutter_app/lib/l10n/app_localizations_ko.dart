@@ -727,4 +727,10 @@ class L10nKo extends L10n {
   String weeklyBody(String chars, String minutes, int days, int streak) {
     return '$chars자 · 집중 $minutes분 · 기록한 날 $days일 · 연속 $streak일';
   }
+
+  @override
+  String get rankTypingMonthly => '월별';
+
+  @override
+  String get rankTypingTotal => '총합';
 }

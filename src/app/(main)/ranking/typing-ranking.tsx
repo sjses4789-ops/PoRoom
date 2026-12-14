@@ -16,17 +16,22 @@ export type TypingRankingRow = {
 const VISIBLE_LIMIT = 10;
 
 export function TypingRanking({
-  rows: allRows,
+  rows: totalRows,
+  monthRows,
   userPositions,
   defaultPosition,
 }: {
   rows: TypingRankingRow[];
+  /** 이번 달 안에 낸 최고 속도 기준 순위. */
+  monthRows: TypingRankingRow[];
   userPositions: Record<string, "novelist" | "webtoon">;
   defaultPosition: "novelist" | "webtoon";
 }) {
   const t = useTranslations("ranking.typingRanking");
   const [expanded, setExpanded] = useState(false);
   const [position, setPosition] = useState(defaultPosition);
+  const [period, setPeriod] = useState<"month" | "total">("month");
+  const allRows = period === "month" ? monthRows : totalRows;
   const rows = useMemo(
     () =>
       allRows
@@ -38,15 +43,39 @@ export function TypingRanking({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center justify-between border-b border-neutral-100 pb-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2">
         <span className="px-1 text-sm font-medium text-neutral-900 dark:text-white">
           {t("heading")}
         </span>
-        <PositionToggle value={position} onChange={setPosition} />
+        <div className="flex items-center gap-2">
+          {/* 월별(이번 달) / 총합(전체 기간) */}
+          <div role="tablist" className="flex overflow-hidden rounded-full border border-neutral-300 text-[11px] font-medium dark:border-neutral-600">
+            {(["month", "total"] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="tab"
+                aria-selected={period === p}
+                onClick={() => {
+                  setPeriod(p);
+                  setExpanded(false);
+                }}
+                className={`px-2.5 py-0.5 transition ${
+                  period === p
+                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                    : "text-neutral-500 hover:bg-neutral-50 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                }`}
+              >
+                {t(p === "month" ? "periodMonth" : "periodTotal")}
+              </button>
+            ))}
+          </div>
+          <PositionToggle value={position} onChange={setPosition} />
+        </div>
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-xs text-neutral-400">{t("empty")}</p>
+        <p className="text-xs text-neutral-400">{period === "month" ? t("emptyMonth") : t("empty")}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[240px] text-left text-sm">

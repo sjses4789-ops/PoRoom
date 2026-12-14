@@ -27,6 +27,7 @@ class _RankingData {
   const _RankingData({
     required this.overall,
     required this.typing,
+    required this.typingMonth,
     required this.challenge,
     required this.position,
     required this.today,
@@ -36,6 +37,7 @@ class _RankingData {
 
   final List<Map<String, dynamic>> overall;
   final List<Map<String, dynamic>> typing;
+  final List<Map<String, dynamic>> typingMonth;
   final List<Map<String, dynamic>> challenge;
   final String position;
   final String today;
@@ -59,6 +61,7 @@ class _RankingPageState extends State<RankingPage> {
   String _period = 'month'; // day | month | year
   String _date = todayKst();
   String? _position; // null이면 내 직업
+  String _typingPeriod = 'month'; // month | total — 타자 속도 순위의 월별/총합
 
   @override
   void initState() {
@@ -87,6 +90,7 @@ class _RankingPageState extends State<RankingPage> {
     return _RankingData(
       overall: list('overall'),
       typing: list('typing'),
+      typingMonth: list('typingMonth'),
       challenge: list('challenge'),
       position: json['position'] as String? ?? 'novelist',
       today: json['today'] as String? ?? todayKst(),
@@ -162,7 +166,7 @@ class _RankingPageState extends State<RankingPage> {
           ),
       ],
       'typing' => [
-        for (final r in data.typing)
+        for (final r in (_typingPeriod == 'month' ? data.typingMonth : data.typing))
           _RankRow(
             r['rank'] as int,
             r['name'] as String,
@@ -267,6 +271,21 @@ class _RankingPageState extends State<RankingPage> {
                   IconButton(
                     onPressed: atLatest ? null : () => _shift(1, data.today),
                     icon: const Icon(Icons.chevron_right_rounded),
+                  ),
+                ],
+              ),
+            ],
+            if (_tab == 'typing') ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _MiniToggle(
+                    items: [
+                      ('month', l10n.rankTypingMonthly),
+                      ('total', l10n.rankTypingTotal),
+                    ],
+                    selected: _typingPeriod,
+                    onSelected: (v) => setState(() => _typingPeriod = v),
                   ),
                 ],
               ),
@@ -466,6 +485,10 @@ _RankingData _previewData() {
     typing: [
       for (var i = 0; i < 5; i++)
         {'rank': i + 1, 'key': 'u$i', 'name': names[i], 'cpm': 540 - i * 40},
+    ],
+    typingMonth: [
+      for (var i = 0; i < 5; i++)
+        {'rank': i + 1, 'key': 'u$i', 'name': names[i], 'cpm': 500 - i * 35},
     ],
     challenge: [
       for (var i = 0; i < 5; i++)

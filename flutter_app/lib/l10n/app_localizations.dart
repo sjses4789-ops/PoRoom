@@ -1378,6 +1378,18 @@ abstract class L10n {
   /// In ko, this message translates to:
   /// **'{chars}자 · 집중 {minutes}분 · 기록한 날 {days}일 · 연속 {streak}일'**
   String weeklyBody(String chars, String minutes, int days, int streak);
+
+  /// No description provided for @rankTypingMonthly.
+  ///
+  /// In ko, this message translates to:
+  /// **'월별'**
+  String get rankTypingMonthly;
+
+  /// No description provided for @rankTypingTotal.
+  ///
+  /// In ko, this message translates to:
+  /// **'총합'**
+  String get rankTypingTotal;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -61,6 +61,9 @@
     "colRank": "順位",
     "colName": "名前",
     "colCpm": "最高速度",
-    "cpmSuffix": "{count}打/分"
+    "cpmSuffix": "{count}打/分",
+    "periodMonth": "月間",
+    "periodTotal": "累計",
+    "emptyMonth": "今月のタイピング記録はまだありません。"
   }
 }

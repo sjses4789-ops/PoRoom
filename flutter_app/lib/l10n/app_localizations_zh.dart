@@ -723,4 +723,10 @@ class L10nZh extends L10n {
   String weeklyBody(String chars, String minutes, int days, int streak) {
     return '$chars字 · 专注$minutes分钟 · 记录$days天 · 连续$streak天';
   }
+
+  @override
+  String get rankTypingMonthly => '本月';
+
+  @override
+  String get rankTypingTotal => '总榜';
 }

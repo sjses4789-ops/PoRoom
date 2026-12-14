@@ -4,7 +4,8 @@ import RankingTabs, { type RankingRecord } from "./ranking-tabs";
 import { WinLossRanking, type WinLossRow } from "./win-loss-ranking";
 import { ChallengeRanking, type ChallengeRankingRow } from "./challenge-ranking";
 import { TypingRanking, type TypingRankingRow } from "./typing-ranking";
-import { todayKst } from "@/lib/time";
+import { todayKst, kstDayRangeUtc } from "@/lib/time";
+import { fetchAllPages } from "@/lib/paginate";
 import { getDemoData, shouldShowDemoData, withoutDemoIds } from "@/lib/demo-data";
 import { PageAdRail } from "@/components/page-ad-rail";
 import {
@@ -99,10 +100,16 @@ export default async function RankingPage() {
       .eq("is_admin_event", true)
       .eq("metric", "achievement")
       .returns<{ id: string }[]>(),
-    supabase
-      .from("typing_scores")
-      .select("user_id,cpm")
-      .returns<{ user_id: string; cpm: number }[]>(),
+    // 타자 기록은 문장을 완주할 때마다 한 줄씩 쌓여 1000행을 넘을 수 있어서 끝까지 나눠 읽는다(월별 순위에 날짜가 필요하다).
+    fetchAllPages<{ user_id: string; cpm: number; created_at: string }>((from, to) =>
+      supabase
+        .from("typing_scores")
+        .select("user_id,cpm,created_at")
+        .order("created_at")
+        .order("id")
+        .range(from, to)
+        .returns<{ user_id: string; cpm: number; created_at: string }[]>()
+    ).then((data) => ({ data })),
   ]);
 
   // 심사 기간 비로그인 방문자에게는 실제 집계 뒤에 예시 사용자/기록/대결을
@@ -208,15 +215,23 @@ export default async function RankingPage() {
     .slice(0, RANKING_ROW_CAP)
     .map((r, i) => ({ rank: i + 1, ...r }));
 
-  const bestCpmByUser = new Map<string, number>();
-  for (const r of typingScoreRows) {
-    bestCpmByUser.set(r.user_id, Math.max(bestCpmByUser.get(r.user_id) ?? 0, r.cpm));
-  }
-  const typingRankingRows: TypingRankingRow[] = Array.from(bestCpmByUser.entries())
-    .map(([userId, cpm]) => ({ userId, name: userNames[userId] ?? t("unknownUser"), cpm }))
-    .sort((a, b) => b.cpm - a.cpm)
-    .slice(0, RANKING_ROW_CAP)
-    .map((r, i) => ({ rank: i + 1, ...r }));
+  // 타자 순위 — 총합(전체 기간 최고 속도)과 월별(이번 달 안의 최고 속도) 두 가지. 날짜가 없는 예시 기록은 이번 달로 본다.
+  const monthStartUtc = kstDayRangeUtc(`${today.slice(0, 7)}-01`).startUtc;
+  const buildTypingRows = (since: string | null): TypingRankingRow[] => {
+    const best = new Map<string, number>();
+    for (const r of typingScoreRows) {
+      const createdAt = "created_at" in r ? (r as { created_at: string }).created_at : null;
+      if (since && createdAt && createdAt < since) continue;
+      best.set(r.user_id, Math.max(best.get(r.user_id) ?? 0, r.cpm));
+    }
+    return Array.from(best.entries())
+      .map(([userId, cpm]) => ({ userId, name: userNames[userId] ?? t("unknownUser"), cpm }))
+      .sort((a, b) => b.cpm - a.cpm)
+      .slice(0, RANKING_ROW_CAP)
+      .map((r, i) => ({ rank: i + 1, ...r }));
+  };
+  const typingRankingRows = buildTypingRows(null);
+  const typingMonthRows = buildTypingRows(monthStartUtc);
 
   return (
     <PageAdRail>
@@ -254,6 +269,7 @@ export default async function RankingPage() {
         <div className="overflow-hidden rounded-sm border border-neutral-400 p-4 dark:border-neutral-600">
           <TypingRanking
             rows={typingRankingRows}
+            monthRows={typingMonthRows}
             userPositions={userPositions}
             defaultPosition={selfPosition}
           />

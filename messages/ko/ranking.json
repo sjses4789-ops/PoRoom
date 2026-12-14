@@ -61,6 +61,9 @@
     "colRank": "순위",
     "colName": "이름",
     "colCpm": "최고 속도",
-    "cpmSuffix": "{count}타/분"
+    "cpmSuffix": "{count}타/분",
+    "periodMonth": "월별",
+    "periodTotal": "총합",
+    "emptyMonth": "이번 달 타자 연습 기록이 아직 없습니다."
   }
 }

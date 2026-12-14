@@ -543,5 +543,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "rankTypingMonthly": "本月",
+  "rankTypingTotal": "总榜"
 }

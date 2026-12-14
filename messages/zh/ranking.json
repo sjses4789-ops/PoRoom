@@ -61,6 +61,9 @@
     "colRank": "排名",
     "colName": "姓名",
     "colCpm": "最高速度",
-    "cpmSuffix": "{count}字/分"
+    "cpmSuffix": "{count}字/分",
+    "periodMonth": "本月",
+    "periodTotal": "总榜",
+    "emptyMonth": "本月还没有打字练习记录。"
   }
 }

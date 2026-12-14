@@ -61,6 +61,9 @@
     "colRank": "Rank",
     "colName": "Name",
     "colCpm": "Best speed",
-    "cpmSuffix": "{count} cpm"
+    "cpmSuffix": "{count} cpm",
+    "periodMonth": "Monthly",
+    "periodTotal": "All-time",
+    "emptyMonth": "No typing records this month yet."
   }
 }

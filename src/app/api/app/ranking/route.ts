@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { fetchAllPages } from "@/lib/paginate";
-import { todayKst } from "@/lib/time";
+import { todayKst, kstDayRangeUtc } from "@/lib/time";
 import { computeChallengeScoreByUser } from "@/lib/challenge-rankings";
 
 // 모바일 앱의 [랭킹] 화면용 — 웹 랭킹 페이지(ranking/page.tsx, ranking-tabs.tsx)와 같은 규칙으로 서버에서 집계해
@@ -58,14 +58,14 @@ export async function GET(request: Request) {
         .range(from, to)
         .returns<Rec[]>()
     ),
-    fetchAllPages<{ user_id: string; cpm: number }>((from, to) =>
+    fetchAllPages<{ user_id: string; cpm: number; created_at: string }>((from, to) =>
       supabase
         .from("typing_scores")
-        .select("user_id,cpm")
-        .order("cpm", { ascending: false })
-        .order("user_id")
+        .select("user_id,cpm,created_at")
+        .order("created_at")
+        .order("id")
         .range(from, to)
-        .returns<{ user_id: string; cpm: number }[]>()
+        .returns<{ user_id: string; cpm: number; created_at: string }[]>()
     ),
     fetchAllPages<{ user_id: string; type: string }>((from, to) =>
       supabase
@@ -100,9 +100,16 @@ export async function GET(request: Request) {
   // 이름·직업·방 정보는 화면에 나올 사람/방만 가져온다.
   const bestCpm = new Map<string, number>();
   for (const r of typingRows) bestCpm.set(r.user_id, Math.max(bestCpm.get(r.user_id) ?? 0, r.cpm));
+  // 이번 달(한국 시간) 안에 낸 최고 속도 — 앱 타자 순위의 "월별".
+  const monthStartUtc = kstDayRangeUtc(`${today.slice(0, 7)}-01`).startUtc;
+  const bestCpmMonth = new Map<string, number>();
+  for (const r of typingRows) {
+    if (r.created_at >= monthStartUtc) bestCpmMonth.set(r.user_id, Math.max(bestCpmMonth.get(r.user_id) ?? 0, r.cpm));
+  }
   const userIds = new Set<string>([
     ...records.map((r) => r.user_id),
     ...bestCpm.keys(),
+    ...bestCpmMonth.keys(),
     ...challengeScore.keys(),
     ...(selfId ? [selfId] : []),
   ]);
@@ -184,6 +191,13 @@ export async function GET(request: Request) {
     .slice(0, ROW_CAP)
     .map((r, i) => ({ rank: i + 1, ...r }));
 
+  const typingMonth = Array.from(bestCpmMonth.entries())
+    .filter(([id]) => (userPos.get(id) ?? "novelist") === position)
+    .map(([id, cpm]) => ({ key: id, name: userName.get(id) ?? "", cpm }))
+    .sort((a, b) => b.cpm - a.cpm)
+    .slice(0, ROW_CAP)
+    .map((r, i) => ({ rank: i + 1, ...r }));
+
   const challenge = Array.from(challengeScore.entries())
     .filter(([id]) => (userPos.get(id) ?? "novelist") === position)
     .map(([id, score]) => ({ key: id, name: userName.get(id) ?? "", score }))
@@ -202,6 +216,7 @@ export async function GET(request: Request) {
     overall: rows,
     me,
     typing,
+    typingMonth,
     challenge,
   });
 }

@@ -543,5 +543,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "rankTypingMonthly": "Monthly",
+  "rankTypingTotal": "All-time"
 }

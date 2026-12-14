@@ -726,4 +726,10 @@ class L10nJa extends L10n {
   String weeklyBody(String chars, String minutes, int days, int streak) {
     return '$chars文字 · 集中$minutes分 · 記録した日$days日 · 連続$streak日';
   }
+
+  @override
+  String get rankTypingMonthly => '月間';
+
+  @override
+  String get rankTypingTotal => '累計';
 }

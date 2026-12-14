@@ -737,4 +737,10 @@ class L10nEn extends L10n {
   String weeklyBody(String chars, String minutes, int days, int streak) {
     return '$chars chars · $minutes min focus · $days active days · $streak-day streak';
   }
+
+  @override
+  String get rankTypingMonthly => 'Monthly';
+
+  @override
+  String get rankTypingTotal => 'All-time';
 }
