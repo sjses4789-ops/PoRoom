@@ -60,6 +60,19 @@ class Repo {
       .eq('id', familyId)
       .single())['invite_code'];
 
+  /// 가족 구성원 목록(역할, 이름).
+  Future<List<({String role, String name})>> members(String familyId) async {
+    final r = await db
+        .from('members')
+        .select('role, display_name')
+        .eq('family_id', familyId)
+        .order('created_at');
+    return [
+      for (final m in r)
+        (role: m['role'] as String, name: m['display_name'] as String),
+    ];
+  }
+
   Future<String?> otherName(String familyId, String role) async {
     final r = await db
         .from('members')

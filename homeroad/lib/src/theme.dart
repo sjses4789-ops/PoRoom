@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const ink = Color(0xFF33284A);
 const accent = Color(0xFF7A4FD0);
@@ -158,3 +159,28 @@ class PButton extends StatelessWidget {
     ),
   );
 }
+
+/// 화면 테마(밝게/어둡게). 선택은 기기에 저장된다.
+final ValueNotifier<ThemeMode> themeMode = ValueNotifier(ThemeMode.light);
+
+Future<void> loadThemeMode() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    themeMode.value = (p.getBool('dark') ?? false)
+        ? ThemeMode.dark
+        : ThemeMode.light;
+  } catch (_) {}
+}
+
+Future<void> setDarkMode(bool dark) async {
+  themeMode.value = dark ? ThemeMode.dark : ThemeMode.light;
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('dark', dark);
+  } catch (_) {}
+}
+
+bool isDark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+
+/// 카드 밖(배경 위)에 놓이는 글자색.
+Color onBg(BuildContext c) => isDark(c) ? const Color(0xFFF2EEFF) : ink;

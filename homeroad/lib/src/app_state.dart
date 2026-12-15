@@ -91,6 +91,17 @@ class AppState extends ChangeNotifier {
   }
 
   // ── 로그인/가족 ──
+  /// 가족 구성원 목록(설정 화면용).
+  Future<List<({String role, String name})>> familyMembers() async {
+    if (repo == null || profile == null) {
+      return [
+        (role: 'parent', name: parentName),
+        (role: 'child', name: childName),
+      ];
+    }
+    return repo!.members(profile!.familyId);
+  }
+
   bool _recovery = false;
 
   /// 재설정 링크로 들어온 뒤 새 비밀번호를 저장하고 정상 흐름으로 돌아간다.

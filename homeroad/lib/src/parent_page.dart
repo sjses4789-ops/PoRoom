@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_state.dart';
+import 'dashboard.dart';
 import 'models.dart';
 import 'schedule.dart';
 
@@ -22,11 +23,29 @@ class ParentPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          Card(child: FamilySection(state: state)),
+          const Card(child: ThemeTile()),
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.key),
-              title: Text('초대코드  ${state.inviteCode}'),
-              subtitle: const Text('아이 기기에서 이 코드로 합류하세요'),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.videocam),
+                  title: const Text('아이와 영상통화'),
+                  subtitle: const Text('아이가 수락하면 연결돼요'),
+                  onTap: () => _call(context, 'video'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.visibility),
+                  title: const Text('아이 카메라 확인'),
+                  subtitle: const Text('아이가 수락하면 방 화면만 볼 수 있어요'),
+                  onTap: () => _call(context, 'camera'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.chat_bubble_outline),
+                  title: const Text('아이에게 메시지 보내기'),
+                  onTap: () => _sendMessage(context),
+                ),
+              ],
             ),
           ),
           if (state.error != null)

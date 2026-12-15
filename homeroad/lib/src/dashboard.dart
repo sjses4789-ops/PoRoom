@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'gauge.dart';
@@ -104,7 +105,10 @@ class _TopBar extends StatelessWidget {
                 bold: true,
               ),
             ),
-            Text('${s.childName}의 하루', style: heading(compact ? 24 : 36)),
+            Text(
+              '${s.childName}의 하루',
+              style: heading(compact ? 24 : 36, color: onBg(context)),
+            ),
           ],
         ),
       ),
@@ -568,7 +572,9 @@ class _Tablet extends StatelessWidget {
   Widget build(BuildContext context) {
     final cm = _CommuteTexts(s);
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF1F6),
+      backgroundColor: isDark(context)
+          ? const Color(0xFF0E0D14)
+          : const Color(0xFFFFF1F6),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
@@ -904,17 +910,21 @@ class _PhoneState extends State<_Phone> {
       ),
     };
     return Scaffold(
-      backgroundColor: const Color(0xFFEFF7FF),
+      backgroundColor: isDark(context)
+          ? const Color(0xFF0E0D14)
+          : const Color(0xFFEFF7FF),
       body: SafeArea(
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFFCDE8FF), Color(0xFFEFF7FF)],
+                  colors: isDark(context)
+                      ? const [Color(0xFF241F3A), Color(0xFF0E0D14)]
+                      : const [Color(0xFFCDE8FF), Color(0xFFEFF7FF)],
                 ),
               ),
               child: Column(
@@ -1070,6 +1080,8 @@ class SettingsPage extends StatelessWidget {
           title: const Text('모은 용돈 전체'),
           subtitle: Text(_won(state.balance)),
         ),
+        const ThemeTile(),
+        FamilySection(state: state),
         const ListTile(
           leading: Icon(Icons.notifications_none),
           title: Text('알림'),
@@ -1086,5 +1098,71 @@ class SettingsPage extends StatelessWidget {
           ),
       ],
     ),
+  );
+}
+
+/// 어두운 화면(블랙 테마) 켜기/끄기.
+class ThemeTile extends StatelessWidget {
+  const ThemeTile({super.key});
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+    valueListenable: themeMode,
+    builder: (context, mode, _) => SwitchListTile(
+      secondary: const Icon(Icons.dark_mode_outlined),
+      title: const Text('블랙 테마'),
+      subtitle: const Text('어두운 화면으로 바꿔요'),
+      value: mode == ThemeMode.dark,
+      onChanged: setDarkMode,
+    ),
+  );
+}
+
+/// 가족 구성원 목록과 초대(자녀 추가·부모 초대) 코드.
+class FamilySection extends StatelessWidget {
+  const FamilySection({super.key, required this.state});
+  final AppState state;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Text('가족', style: TextStyle(fontWeight: FontWeight.w700)),
+      ),
+      FutureBuilder<List<({String role, String name})>>(
+        future: state.familyMembers(),
+        builder: (context, snap) => Column(
+          children: [
+            for (final m in snap.data ?? const <({String role, String name})>[])
+              ListTile(
+                dense: true,
+                leading: Icon(
+                  m.role == 'parent' ? Icons.person : Icons.child_care,
+                ),
+                title: Text(m.name),
+                trailing: Text(m.role == 'parent' ? '부모' : '자녀'),
+              ),
+          ],
+        ),
+      ),
+      ListTile(
+        leading: const Icon(Icons.person_add_alt_1),
+        title: const Text('자녀 추가 · 부모 초대'),
+        subtitle: Text(
+          '초대코드  ${state.inviteCode.isEmpty ? '-' : state.inviteCode}',
+        ),
+        trailing: const Icon(Icons.copy),
+        onTap: () {
+          Clipboard.setData(ClipboardData(text: state.inviteCode));
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                '초대코드를 복사했어요. 새 기기에서 앱을 열고 가입한 뒤 "초대코드로 합류"에 붙여넣고 역할(자녀/부모)을 고르면 돼요.',
+              ),
+            ),
+          );
+        },
+      ),
+    ],
   );
 }
