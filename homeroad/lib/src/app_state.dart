@@ -183,6 +183,34 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  void clearMessages() {
+    error = null;
+    notice = null;
+    notifyListeners();
+  }
+
+  /// 재설정 코드 메일 보내기. 성공하면 true.
+  Future<bool> sendResetCode(String email) async {
+    notice = null;
+    busy = true;
+    notifyListeners();
+    final ok = await _guard(() async {
+      await repo!.sendResetCode(email);
+      return true;
+    });
+    busy = false;
+    notifyListeners();
+    return ok == true;
+  }
+
+  Future<void> resetWithCode(String email, String code, String pw) async {
+    busy = true;
+    notifyListeners();
+    await _guard(() => repo!.resetWithCode(email, code, pw));
+    busy = false;
+    await refresh();
+  }
+
   Future<void> signIn(String e, String pw) async {
     notice = null;
     busy = true;

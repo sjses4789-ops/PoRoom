@@ -20,6 +20,17 @@ class Repo {
       (await db.auth.signUp(email: email, password: pw)).session != null;
   Future<void> signIn(String email, String pw) =>
       db.auth.signInWithPassword(email: email, password: pw);
+
+  /// 비밀번호 재설정 메일 발송. 메일의 6자리 코드(또는 링크)로 재설정한다.
+  Future<void> sendResetCode(String email) =>
+      db.auth.resetPasswordForEmail(email);
+
+  /// 메일로 받은 코드를 확인하고 새 비밀번호로 바꾼다(성공하면 로그인된 상태가 된다).
+  Future<void> resetWithCode(String email, String code, String newPw) async {
+    await db.auth.verifyOTP(email: email, token: code, type: OtpType.recovery);
+    await db.auth.updateUser(UserAttributes(password: newPw));
+  }
+
   Future<void> signOut() => db.auth.signOut();
 
   Future<String> createFamily(String name) async =>
