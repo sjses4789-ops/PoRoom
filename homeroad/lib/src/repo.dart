@@ -101,11 +101,24 @@ class Repo {
       .eq('family_id', f)
       .map((r) => r.isEmpty ? null : r.first);
 
-  Stream<int> balance(String f) => db
-      .from('allowance_log')
+  /// 용돈 기록 전체(합계·이번 달 합계는 호출한 쪽에서 계산).
+  Stream<List<Map<String, dynamic>>> allowance(String f) =>
+      db.from('allowance_log').stream(primaryKey: ['id']).eq('family_id', f);
+
+  Stream<ParentMessage?> latestMessage(String f) => db
+      .from('messages')
       .stream(primaryKey: ['id'])
       .eq('family_id', f)
-      .map((rows) => rows.fold<int>(0, (s, r) => s + (r['amount'] as int)));
+      .order('created_at', ascending: false)
+      .limit(1)
+      .map(
+        (r) => r.isEmpty
+            ? null
+            : ParentMessage(
+                r.first['body'],
+                DateTime.parse(r.first['created_at']).toLocal(),
+              ),
+      );
 
   // ── 쓰기 ──
   Future<void> completeMission(String id) =>
@@ -144,6 +157,10 @@ class Repo {
         'lng': lng,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       });
+
+  Future<void> sendMessage(String f, String body) => db.from('messages').insert(
+    {'family_id': f, 'sender': userId, 'body': body},
+  );
 
   Future<void> payAllowance(String f, int amount, String reason) => db
       .from('allowance_log')

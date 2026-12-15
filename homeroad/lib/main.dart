@@ -10,7 +10,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Repo? repo;
   if (hasBackend) {
-    await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+    await Supabase.initialize(
+      url: supabaseUrl,
+      publishableKey: supabaseAnonKey,
+    );
     repo = Repo(Supabase.instance.client);
   }
   runApp(HomeRoadApp(repo: repo));

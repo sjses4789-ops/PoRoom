@@ -8,10 +8,27 @@ String weekdayName(int w) => _wd[(w - 1) % 7];
 
 /// 지금 일정 / 다음 일정 / 내일 일정 문구를 만든다.
 class ScheduleBrief {
-  ScheduleBrief(this.now, this.next, this.tomorrow);
+  ScheduleBrief(this.now, this.next, this.tomorrow, this.today, this.nowMin);
   final ScheduleEntry? now;
   final ScheduleEntry? next;
   final List<ScheduleEntry> tomorrow;
+  final List<ScheduleEntry> today; // 시작 시각 순
+  final int nowMin;
+
+  /// 다음 일정까지 남은 분(없으면 null).
+  int? get minutesToNext => next == null ? null : next!.startMin - nowMin;
+
+  /// "20분 뒤", "1시간 5분 뒤"
+  String get soonText {
+    final m = minutesToNext;
+    if (m == null) return '';
+    if (m < 60) return '$m분 뒤';
+    return m % 60 == 0 ? '${m ~/ 60}시간 뒤' : '${m ~/ 60}시간 ${m % 60}분 뒤';
+  }
+
+  /// 0=끝남, 1=지금, 2=예정
+  int stateOf(ScheduleEntry e) =>
+      nowMin >= e.endMin ? 0 : (nowMin >= e.startMin ? 1 : 2);
 
   static ScheduleBrief of(List<ScheduleEntry> all, DateTime t) {
     final min = t.hour * 60 + t.minute;
@@ -25,7 +42,7 @@ class ScheduleBrief {
     final tw = t.weekday % 7 + 1;
     final tm = all.where((e) => e.weekday == tw).toList()
       ..sort((a, b) => a.startMin.compareTo(b.startMin));
-    return ScheduleBrief(now, next, tm);
+    return ScheduleBrief(now, next, tm, today, min);
   }
 
   String get headline {

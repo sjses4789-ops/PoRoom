@@ -4,7 +4,7 @@
 
 ## 서버(Supabase) 준비
 1. **새** Supabase 프로젝트를 만든다(기존 PoRoom 프로젝트와 분리).
-2. SQL 편집기에서 `supabase/migrations/0001_init.sql`을 실행한다.
+2. SQL 편집기에서 `supabase/migrations/`의 파일을 번호 순서대로 실행한다(0001 → 0002 → 0003).
 3. 실행:
 ```bash
 flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SUPABASE_ANON_KEY=eyJ...

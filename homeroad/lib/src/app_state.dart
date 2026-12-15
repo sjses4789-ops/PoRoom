@@ -33,7 +33,16 @@ class AppState extends ChangeNotifier {
   String childName = '아이';
   String parentName = '부모';
   String inviteCode = '';
-  int balance = 0;
+  int balance = 0; // 누적 잔액
+  int monthAllowance = 0; // 이번 달 받은 용돈
+  ParentMessage? message;
+  final Set<String> packed = {}; // 챙긴 준비물(이 기기에서만 기억)
+
+  void togglePacked(String item) {
+    packed.contains(item) ? packed.remove(item) : packed.add(item);
+    notifyListeners();
+  }
+
   List<Mission> missions = [];
   List<ScheduleEntry> schedule = [];
   Map<String, dynamic>? _places, _loc;
@@ -109,7 +118,23 @@ class AppState extends ChangeNotifier {
     );
     on(r.missions(f), (v) => missions = v);
     on(r.schedule(f), (v) => schedule = v);
-    on(r.balance(f), (v) => balance = v);
+    on(r.allowance(f), (rows) {
+      final now = DateTime.now();
+      balance = 0;
+      monthAllowance = 0;
+      for (final row in rows) {
+        final amt = row['amount'] as int;
+        balance += amt;
+        final at = DateTime.tryParse('${row['created_at']}')?.toLocal();
+        if (at != null &&
+            at.year == now.year &&
+            at.month == now.month &&
+            amt > 0) {
+          monthAllowance += amt;
+        }
+      }
+    });
+    on(r.latestMessage(f), (v) => message = v);
     on(r.places(f), (v) => _places = v);
     on(r.parentLocation(f), (v) {
       _loc = v;
@@ -189,6 +214,7 @@ class AppState extends ChangeNotifier {
     if (demo) {
       m.done = true;
       balance += m.reward;
+      monthAllowance += m.reward;
       notifyListeners();
       return;
     }
@@ -201,6 +227,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> addSchedule(ScheduleEntry e) =>
       _guard(() => repo!.addSchedule(profile!.familyId, e));
+
+  Future<void> sendMessage(String body) =>
+      _guard(() => repo!.sendMessage(profile!.familyId, body));
 
   Future<void> payAllowance(int amount, String reason) =>
       _guard(() => repo!.payAllowance(profile!.familyId, amount, reason));
@@ -259,29 +288,51 @@ class AppState extends ChangeNotifier {
     childName = '하준';
     parentName = '엄마';
     balance = 3000;
+    monthAllowance = 8500;
+    message = ParentMessage(
+      '하준아, 학원 다녀와서 같이 저녁 먹자! 숙제 먼저 끝내놓으면 최고~',
+      DateTime.now(),
+    );
     _demoCommute = Commute(totalMeters: 12000, remainingMeters: 9000);
     missions = [
-      Mission(title: '수학 문제집 2쪽 풀기', items: ['수학 문제집', '연필'], reward: 500),
+      Mission(title: '수학 익힘책 2쪽', items: ['수학 익힘책', '연필']),
+      Mission(title: '빨래 걷어서 개기'),
       Mission(title: '빨래 개기', reward: 1000),
-      Mission(title: '내일 영어학원 가방 챙기기', items: ['영어 교재', '단어장']),
+      Mission(title: '책가방 정리', reward: 500),
     ];
+    // 데모 일정은 지금 시각 기준으로 만든다(언제 열어도 "N분 뒤 ○○"가 보이게).
+    final n = DateTime.now();
+    final m = n.hour * 60 + n.minute;
+    int c(int v) => v.clamp(0, 1439);
+    final tomorrow = n.weekday % 7 + 1;
     schedule = [
-      for (final d in [1, 3, 5])
-        ScheduleEntry(
-          weekday: d,
-          startMin: 960,
-          endMin: 1050,
-          title: '영어학원',
-          bring: ['영어 교재', '단어장'],
-        ),
-      for (final d in [2, 4])
-        ScheduleEntry(
-          weekday: d,
-          startMin: 930,
-          endMin: 1020,
-          title: '태권도',
-          bring: ['도복'],
-        ),
+      ScheduleEntry(
+        weekday: n.weekday,
+        startMin: c(m - 130),
+        endMin: c(m - 40),
+        title: '태권도',
+        bring: const ['도복', '띠'],
+      ),
+      ScheduleEntry(
+        weekday: n.weekday,
+        startMin: c(m + 20),
+        endMin: c(m + 80),
+        title: '영어학원',
+        bring: const ['영어 교재', '단어장', '필통', '물통'],
+      ),
+      ScheduleEntry(
+        weekday: n.weekday,
+        startMin: c(m + 100),
+        endMin: c(m + 140),
+        title: '엄마랑 저녁',
+      ),
+      ScheduleEntry(
+        weekday: tomorrow,
+        startMin: 960,
+        endMin: 1050,
+        title: '태권도',
+        bring: const ['도복', '띠'],
+      ),
     ];
     _timer = Timer.periodic(const Duration(seconds: 2), (_) {
       final c = _demoCommute!;

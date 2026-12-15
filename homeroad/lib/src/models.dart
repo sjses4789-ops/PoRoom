@@ -11,6 +11,7 @@ class Mission {
   final List<String> items; // 준비물
   final int reward; // 용돈(원)
   bool done;
+  bool get isTodo => reward == 0; // 보상 없는 것은 '할 일', 있는 것은 '엄마 미션'
 }
 
 class ScheduleEntry {
@@ -42,4 +43,10 @@ class Commute {
       totalMeters == 0 ? 1 : (1 - remainingMeters / totalMeters).clamp(0, 1);
   Duration get eta => Duration(seconds: (remainingMeters / speedMps).round());
   bool get arrived => remainingMeters <= 30;
+}
+
+class ParentMessage {
+  const ParentMessage(this.body, this.at);
+  final String body;
+  final DateTime at;
 }

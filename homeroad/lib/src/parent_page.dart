@@ -151,6 +151,12 @@ class ParentPage extends StatelessWidget {
   List<String> _list(String s) =>
       s.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
+  Future<void> _sendMessage(BuildContext c) async {
+    final v = await _form(c, '아이에게 메시지', ['내용 (500자 이내)']);
+    if (v == null || v[0].isEmpty) return;
+    await state.sendMessage(v[0]);
+  }
+
   Future<void> _addMission(BuildContext c) async {
     final v = await _form(c, '미션 추가', ['할 일', '보상(원, 없으면 0)', '준비물(쉼표로 구분)']);
     if (v == null || v[0].isEmpty) return;
