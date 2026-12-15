@@ -64,6 +64,16 @@ class _DashboardState extends State<Dashboard> {
 
 // ───────────────────────── 공통 조각 ─────────────────────────
 
+/// 영상통화 시작. 서버에 연결되지 않은 데모에서는 안내만 한다.
+void _startCall(BuildContext c, AppState s) {
+  final call = s.call;
+  if (call == null) {
+    _soon(c, '영상통화(서버에 연결하면 사용할 수 있어요)');
+    return;
+  }
+  call.start('video');
+}
+
 void _soon(BuildContext c, String what) =>
     ScaffoldMessenger.of(c)
         .showSnackBar(SnackBar(content: Text('$what — 준비 중이에요')));
@@ -631,36 +641,20 @@ class _Tablet extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: OutlinedButton.icon(
-                                          onPressed: () => _soon(
-                                            context,
-                                            '영상통화(양쪽 동의 후 연결)',
-                                          ),
-                                          icon: const Icon(
-                                            Icons.videocam_outlined,
-                                            size: 18,
-                                          ),
-                                          label: const Text('영상통화'),
-                                        ),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FilledButton.icon(
+                                      onPressed: () => _startCall(context, s),
+                                      icon: const Icon(
+                                        Icons.videocam,
+                                        size: 20,
                                       ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: OutlinedButton.icon(
-                                          onPressed: () => _soon(
-                                            context,
-                                            '카메라 확인(아이 동의 필요)',
-                                          ),
-                                          icon: const Icon(
-                                            Icons.visibility_outlined,
-                                            size: 18,
-                                          ),
-                                          label: const Text('카메라'),
-                                        ),
+                                      label: Text('${s.parentName}와 영상통화'),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: accent,
+                                        minimumSize: const Size(0, 48),
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1038,23 +1032,10 @@ class _PhoneState extends State<_Phone> {
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextButton.icon(
-                      onPressed: () => _soon(context, '영상통화(양쪽 동의 후 연결)'),
-                      icon: const Icon(Icons.videocam_outlined),
-                      label: const Text('영상통화'),
-                    ),
-                  ),
-                  Expanded(
-                    child: TextButton.icon(
-                      onPressed: () => _soon(context, '카메라 확인(아이 동의 필요)'),
-                      icon: const Icon(Icons.visibility_outlined),
-                      label: const Text('카메라 확인'),
-                    ),
-                  ),
-                ],
+              child: TextButton.icon(
+                onPressed: () => _startCall(context, s),
+                icon: const Icon(Icons.videocam_outlined),
+                label: Text('${s.parentName}와 영상통화'),
               ),
             ),
           ],

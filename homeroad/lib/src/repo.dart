@@ -120,6 +120,30 @@ class Repo {
               ),
       );
 
+  // ── 영상통화 ──
+  /// 가족의 가장 최근 통화 요청(실시간).
+  Stream<Map<String, dynamic>?> latestCall(String f) => db
+      .from('calls')
+      .stream(primaryKey: ['id'])
+      .eq('family_id', f)
+      .order('created_at', ascending: false)
+      .limit(1)
+      .map((r) => r.isEmpty ? null : r.first);
+
+  Future<String> createCall(String f, String kind) async =>
+      (await db
+              .from('calls')
+              .insert({'family_id': f, 'kind': kind, 'requested_by': userId})
+              .select('id')
+              .single())['id']
+          as String;
+
+  /// status: accepted | declined | ended (RLS가 허용 범위를 제한한다)
+  Future<void> setCallStatus(String id, String status) =>
+      db.from('calls').update({'status': status}).eq('id', id);
+
+  RealtimeChannel signalChannel(String callId) => db.channel('call-$callId');
+
   // ── 쓰기 ──
   Future<void> completeMission(String id) =>
       db.rpc('complete_mission', params: {'p_id': id});

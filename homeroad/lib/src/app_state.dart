@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'call.dart';
 import 'geo.dart';
 import 'models.dart';
 import 'repo.dart';
@@ -48,6 +49,7 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? _places, _loc;
   DateTime? locUpdatedAt;
 
+  CallService? call; // 영상통화(서버 연결 시에만)
   final List<StreamSubscription> _subs = [];
   StreamSubscription? _sub, _gps;
   Timer? _timer;
@@ -110,15 +112,15 @@ class AppState extends ChangeNotifier {
     inviteCode = await r.inviteCode(f);
     childName = (await r.otherName(f, 'child')) ?? '아이';
     parentName = (await r.otherName(f, 'parent')) ?? '부모';
-    void on<T>(Stream<T> s, void Function(T) fn) => _subs.add(
+    void watch<T>(Stream<T> s, void Function(T) fn) => _subs.add(
       s.listen((v) {
         fn(v);
         notifyListeners();
       }),
     );
-    on(r.missions(f), (v) => missions = v);
-    on(r.schedule(f), (v) => schedule = v);
-    on(r.allowance(f), (rows) {
+    watch(r.missions(f), (v) => missions = v);
+    watch(r.schedule(f), (v) => schedule = v);
+    watch(r.allowance(f), (rows) {
       final now = DateTime.now();
       balance = 0;
       monthAllowance = 0;
@@ -134,9 +136,16 @@ class AppState extends ChangeNotifier {
         }
       }
     });
-    on(r.latestMessage(f), (v) => message = v);
-    on(r.places(f), (v) => _places = v);
-    on(r.parentLocation(f), (v) {
+    watch(r.latestMessage(f), (v) => message = v);
+    try {
+      final c = CallService(r, p);
+      await c.init();
+      call = c;
+    } catch (e) {
+      debugPrint('call init failed: $e'); // 통화 기능만 꺼지고 나머지는 동작
+    }
+    watch(r.places(f), (v) => _places = v);
+    watch(r.parentLocation(f), (v) {
       _loc = v;
       locUpdatedAt = v == null ? null : DateTime.tryParse('${v['updated_at']}');
     });
@@ -150,6 +159,8 @@ class AppState extends ChangeNotifier {
     _gps?.cancel();
     _gps = null;
     sharingLocation = false;
+    call?.dispose();
+    call = null;
   }
 
   void fail(String msg) {

@@ -151,6 +151,15 @@ class ParentPage extends StatelessWidget {
   List<String> _list(String s) =>
       s.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
+  void _call(BuildContext c, String kind) {
+    final call = state.call;
+    if (call == null) {
+      state.fail('통화 기능을 준비하지 못했어요. 앱을 다시 열어 주세요');
+      return;
+    }
+    call.start(kind);
+  }
+
   Future<void> _sendMessage(BuildContext c) async {
     final v = await _form(c, '아이에게 메시지', ['내용 (500자 이내)']);
     if (v == null || v[0].isEmpty) return;
