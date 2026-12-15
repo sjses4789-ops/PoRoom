@@ -170,3 +170,10 @@ grant execute on function create_family(text), join_family(text,text,text), comp
 revoke execute on function create_family(text), join_family(text,text,text), complete_mission(uuid) from anon;
 
 alter publication supabase_realtime add table missions, schedule, parent_location, allowance_log, calls, places;
+
+-- (새 프로젝트용) 접근 권한 — 이미 0001을 적용했다면 0002_grants.sql을 실행한다.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  families, members, missions, schedule, places,
+  parent_location, allowance_log, calls
+to authenticated;
