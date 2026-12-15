@@ -22,8 +22,14 @@ class Repo {
       db.auth.signInWithPassword(email: email, password: pw);
 
   /// 비밀번호 재설정 메일 발송. 메일의 6자리 코드(또는 링크)로 재설정한다.
-  Future<void> sendResetCode(String email) =>
-      db.auth.resetPasswordForEmail(email);
+  Future<void> sendResetCode(String email) => db.auth.resetPasswordForEmail(
+    email,
+    redirectTo: 'homeroad://login-callback/',
+  );
+
+  /// 메일 링크로 앱이 열린 뒤 새 비밀번호를 저장한다.
+  Future<void> setNewPassword(String pw) =>
+      db.auth.updateUser(UserAttributes(password: pw));
 
   /// 메일로 받은 코드를 확인하고 새 비밀번호로 바꾼다(성공하면 로그인된 상태가 된다).
   Future<void> resetWithCode(String email, String code, String newPw) async {

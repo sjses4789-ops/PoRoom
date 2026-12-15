@@ -44,6 +44,6 @@ void main() {
     expect(find.text('비밀번호 찾기'), findsOneWidget);
     await t.tap(find.text('비밀번호 찾기'));
     await t.pumpAndSettle();
-    expect(find.text('인증 코드 보내기'), findsOneWidget);
+    expect(find.text('재설정 메일 보내기'), findsOneWidget);
   });
 }

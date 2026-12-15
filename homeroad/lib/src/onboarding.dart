@@ -328,8 +328,8 @@ class _AuthPageState extends State<AuthPage> {
       const SizedBox(height: 8),
       Text(
         codeSent
-            ? '메일로 받은 6자리 코드와 새 비밀번호를 입력해 주세요.'
-            : '가입한 이메일로 인증 코드를 보내 드려요.',
+            ? '메일을 보냈어요. 이 폰에서 메일의 "Reset Password" 링크를 누르면 앱이 열리고 새 비밀번호를 정할 수 있어요.\n(메일에 6자리 코드가 있다면 아래에 입력해도 돼요.)'
+            : '가입한 이메일로 비밀번호 재설정 메일을 보내 드려요.',
         style: body(15),
       ),
       const SizedBox(height: 18),
@@ -343,7 +343,7 @@ class _AuthPageState extends State<AuthPage> {
       if (codeSent) ...[
         _field(
           code,
-          '인증 코드',
+          '인증 코드 (메일에 있을 때만)',
           type: TextInputType.number,
           action: TextInputAction.next,
         ),
@@ -357,10 +357,10 @@ class _AuthPageState extends State<AuthPage> {
       ],
       _messages(),
       if (!codeSent)
-        _primary('인증 코드 보내기', _sendCode)
+        _primary('재설정 메일 보내기', _sendCode)
       else ...[
         _primary('비밀번호 바꾸기', _doReset),
-        TextButton(onPressed: _sendCode, child: const Text('코드 다시 보내기')),
+        TextButton(onPressed: _sendCode, child: const Text('메일 다시 보내기')),
       ],
     ],
   );
@@ -371,7 +371,7 @@ class _AuthPageState extends State<AuthPage> {
     final ok = await s.sendResetCode(email.text.trim());
     if (!mounted) return;
     if (ok) {
-      s.notice = '인증 코드를 메일로 보냈어요. 메일함(스팸함도)을 확인해 주세요.';
+      s.notice = '재설정 메일을 보냈어요. 메일함(스팸함도)을 확인해 주세요.';
       setState(() => codeSent = true);
     }
   }
@@ -454,6 +454,73 @@ class _FamilyPageState extends State<FamilyPage> {
                 onPressed: () =>
                     s.joinFamily(code.text.trim(), name.text.trim(), role),
                 child: const Text('초대코드로 합류'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 메일의 재설정 링크로 앱이 열렸을 때 새 비밀번호를 정하는 화면.
+class NewPasswordPage extends StatefulWidget {
+  const NewPasswordPage({super.key, required this.state});
+  final AppState state;
+  @override
+  State<NewPasswordPage> createState() => _NewPasswordPageState();
+}
+
+class _NewPasswordPageState extends State<NewPasswordPage> {
+  final pw = TextEditingController(), pw2 = TextEditingController();
+  String? err;
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.state;
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(24),
+            children: [
+              Text('새 비밀번호', style: heading(34)),
+              const SizedBox(height: 8),
+              Text('앞으로 사용할 새 비밀번호를 입력해 주세요.', style: body(15)),
+              const SizedBox(height: 18),
+              TextField(
+                controller: pw,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: '새 비밀번호 (6자 이상)'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: pw2,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: '새 비밀번호 다시 입력'),
+              ),
+              const SizedBox(height: 12),
+              if (err != null || s.error != null)
+                Text(
+                  err ?? s.error!,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: s.busy
+                    ? null
+                    : () {
+                        if (pw.text.length < 6) {
+                          setState(() => err = '비밀번호는 6자 이상이어야 해요');
+                        } else if (pw.text != pw2.text) {
+                          setState(() => err = '비밀번호가 서로 달라요');
+                        } else {
+                          setState(() => err = null);
+                          s.saveNewPassword(pw.text);
+                        }
+                      },
+                child: const Text('비밀번호 바꾸기'),
               ),
             ],
           ),

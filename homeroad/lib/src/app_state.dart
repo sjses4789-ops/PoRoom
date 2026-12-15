@@ -9,7 +9,7 @@ import 'geo.dart';
 import 'models.dart';
 import 'repo.dart';
 
-enum Stage { loading, signedOut, needFamily, ready }
+enum Stage { loading, signedOut, needFamily, ready, recovery }
 
 /// 앱 전체 상태. 서버 설정이 없으면 데모 데이터로 동작한다.
 class AppState extends ChangeNotifier {
@@ -17,7 +17,15 @@ class AppState extends ChangeNotifier {
     if (repo == null) {
       _startDemo();
     } else {
-      _sub = repo.db.auth.onAuthStateChange.listen((_) => refresh());
+      _sub = repo.db.auth.onAuthStateChange.listen((e) {
+        if (e.event == AuthChangeEvent.passwordRecovery) {
+          _recovery = true;
+          stage = Stage.recovery;
+          notifyListeners();
+          return;
+        }
+        refresh();
+      });
       refresh();
     }
   }
@@ -83,7 +91,29 @@ class AppState extends ChangeNotifier {
   }
 
   // ── 로그인/가족 ──
+  bool _recovery = false;
+
+  /// 재설정 링크로 들어온 뒤 새 비밀번호를 저장하고 정상 흐름으로 돌아간다.
+  Future<bool> saveNewPassword(String pw) async {
+    notice = null;
+    busy = true;
+    notifyListeners();
+    final ok = await _guard(() async {
+      await repo!.setNewPassword(pw);
+      return true;
+    });
+    busy = false;
+    if (ok == true) {
+      _recovery = false;
+      await refresh();
+    } else {
+      notifyListeners();
+    }
+    return ok == true;
+  }
+
   Future<void> refresh() async {
+    if (_recovery) return;
     final r = repo!;
     if (r.userId == null) {
       _cancel();

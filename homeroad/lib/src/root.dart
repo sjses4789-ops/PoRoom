@@ -20,6 +20,7 @@ class Root extends StatelessWidget {
           body: Center(child: CircularProgressIndicator()),
         ),
         Stage.signedOut => AuthPage(state: state),
+        Stage.recovery => NewPasswordPage(state: state),
         Stage.needFamily => FamilyPage(state: state),
         Stage.ready =>
           state.isParent ? ParentPage(state: state) : Dashboard(state: state),
