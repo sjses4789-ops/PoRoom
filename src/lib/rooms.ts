@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import { isRoomTag } from "@/lib/room-tags";
-import { checkDailyMilestones } from "@/lib/system-challenges";
+import { checkDailyMilestones, completeChallengeTodos } from "@/lib/system-challenges";
 import { resolveJoinNickname } from "@/lib/nickname-join";
 import { todayKst, kstDatePlusDays } from "@/lib/time";
 import { MANUAL_EDIT_WINDOW_DAYS, MAX_DAILY_TOTAL_CHARS, MAX_MANUAL_DAILY_CHARS } from "@/lib/record-limits";
@@ -394,6 +394,7 @@ export async function recordChars(
     .returns<{ chars: number }[]>();
   const newTotal = (dayRows ?? []).reduce((sum, r) => sum + r.chars, 0);
   await checkDailyMilestones(supabase, user.id, date, newTotal - delta, newTotal);
+  await completeChallengeTodos(supabase, user.id, date, newTotal);
 
   revalidatePath(`/room/${roomId}`);
   revalidatePath("/main");
@@ -415,7 +416,7 @@ export async function setDailyChars(roomId: string, date: string, chars: number)
   // 직접 고칠 수 있는 날짜(오늘 포함 최근 N일)와 최대 글자수를 제한한다 — 아주 오래된 기록·비현실적인 값은 받지 않는다.
   const today = todayKst();
   const oldest = kstDatePlusDays(-MANUAL_EDIT_WINDOW_DAYS, today);
-  if (!/^d{4}-d{2}-d{2}$/.test(date) || date > today || date < oldest) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today || date < oldest) {
     return { error: await err("recordDateInvalid", { days: MANUAL_EDIT_WINDOW_DAYS }) };
   }
   const safeChars = Math.max(0, Math.floor(chars) || 0);
@@ -449,6 +450,8 @@ export async function setDailyChars(roomId: string, date: string, chars: number)
       focus_minutes: 0,
     });
   }
+
+  await completeChallengeTodos(supabase, user.id, date);
 
   revalidatePath(`/room/${roomId}`);
   revalidatePath("/main");

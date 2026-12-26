@@ -202,6 +202,49 @@ export async function ensureChallengeTodos(supabase: SupabaseClient, userId: str
   if (toInsert.length) {
     await supabase.from("todos").insert(toInsert);
   }
+
+  // 방에서 목표를 이미 채운 뒤에 할 일이 처음 만들어지는 경우도 있어, 넣고 나서 한 번 더 확인한다.
+  if (challengeRows.some((c) => SYSTEM_CHALLENGE_META[c.kind].dailyTarget)) {
+    await completeChallengeTodos(supabase, userId, today);
+  }
+}
+
+/**
+ * date의 글자수 총합(모든 방 합산)이 하루 챌린지 목표를 넘었으면 그 날의 "(챌린지) n자 쓰기" 할 일을
+ * 완료로 바꾼다. 총합을 이미 알면 knownTotal로 넘긴다. 글자수를 나중에 줄여도 완료는 풀지 않는다.
+ */
+export async function completeChallengeTodos(
+  supabase: SupabaseClient,
+  userId: string,
+  date: string,
+  knownTotal?: number
+) {
+  let total = knownTotal;
+  if (total === undefined) {
+    const { data } = await supabase
+      .from("daily_records")
+      .select("chars")
+      .eq("user_id", userId)
+      .eq("record_date", date)
+      .returns<{ chars: number }[]>();
+    total = (data ?? []).reduce((sum, r) => sum + r.chars, 0);
+  }
+
+  const achieved = (Object.keys(SYSTEM_CHALLENGE_META) as SystemChallengeKind[])
+    .filter((kind) => {
+      const target = SYSTEM_CHALLENGE_META[kind].dailyTarget;
+      return !!target && total >= target;
+    })
+    .map((kind) => CHALLENGE_TODO_CONTENT[kind]);
+  if (!achieved.length) return;
+
+  await supabase
+    .from("todos")
+    .update({ completed_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("for_date", date)
+    .in("content", achieved)
+    .is("completed_at", null);
 }
 
 async function alreadyLoggedToday(
