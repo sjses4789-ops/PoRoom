@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { err } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { ensureSystemChallenge } from "@/lib/system-challenges";
+import { completeDraftTodo, ensureSystemChallenge } from "@/lib/system-challenges";
 import { todayKst, kstDayRangeUtc } from "@/lib/time";
 
 export type MarkDraftDoneResult = { error: string } | { ok: true };
@@ -39,11 +39,16 @@ export async function markDraftDone(): Promise<MarkDraftDoneResult> {
     return { error: await err("draftAlreadyDone") };
   }
 
-  await supabase
+  const { error } = await supabase
     .from("activity_logs")
     .insert({ user_id: user.id, room_id: null, type: "draft_done", amount: null });
+  if (error) return { error: error.message };
+
+  await completeDraftTodo(supabase, user.id, monthStart);
 
   revalidatePath("/compete");
+  revalidatePath("/main");
+  revalidatePath("/me");
   revalidatePath(`/compete/${challengeId}`);
   return { ok: true };
 }

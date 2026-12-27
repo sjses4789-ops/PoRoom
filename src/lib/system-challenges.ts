@@ -207,6 +207,29 @@ export async function ensureChallengeTodos(supabase: SupabaseClient, userId: str
   if (challengeRows.some((c) => SYSTEM_CHALLENGE_META[c.kind].dailyTarget)) {
     await completeChallengeTodos(supabase, userId, today);
   }
+
+  // 이번 달 초단 완고를 이미 성공 체크했다면(할 일이 그 뒤에 만들어진 경우 포함) 완료로 맞춘다.
+  if (challengeRows.some((c) => c.kind === "monthly_draft")) {
+    const { data: done } = await supabase
+      .from("activity_logs")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("type", "draft_done")
+      .gte("created_at", kstDayRangeUtc(monthStart).startUtc)
+      .limit(1);
+    if (done?.length) await completeDraftTodo(supabase, userId, monthStart);
+  }
+}
+
+/** monthStart 달의 "(챌린지) 초단 완고 치기" 할 일을 완료로 바꾼다. */
+export async function completeDraftTodo(supabase: SupabaseClient, userId: string, monthStart: string) {
+  await supabase
+    .from("todos")
+    .update({ completed_at: new Date().toISOString() })
+    .eq("user_id", userId)
+    .eq("for_date", monthStart)
+    .eq("content", CHALLENGE_TODO_CONTENT.monthly_draft)
+    .is("completed_at", null);
 }
 
 /**
