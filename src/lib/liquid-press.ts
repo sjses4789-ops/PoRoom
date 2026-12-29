@@ -1,6 +1,7 @@
 /**
  * 버튼의 "리퀴드 글래스" 움직임 — 올리면 살짝 부풀며 출렁이고, 누르면 커지면서 누른 자리에 빛이 들고,
  * 잡아끌면 고무줄처럼 조금 따라오며 늘어났다가, 놓으면 젤처럼 흔들리며 돌아온다. 버튼의 모양·색은 바꾸지 않는다.
+ * 운영체제의 "동작 줄이기" 설정과 상관없이 모든 방문자에게 움직인다(운영자 결정).
  *
  * 스프링 식과 수치는 Liquid Glass UI(https://github.com/bilalgursen/liquid-glass)를 옮겨 와 DOM 버튼에 맞게 줄인 것이다.
  *
@@ -107,7 +108,6 @@ function findTarget(node: EventTarget | null): HTMLElement | null {
 
 export function startLiquidPress(): () => void {
   const states = new Map<HTMLElement, State>();
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
   let last = 0;
 
@@ -230,7 +230,7 @@ export function startLiquidPress(): () => void {
   };
 
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0 || reduced.matches) return;
+    if (e.button !== 0) return;
     const el = findTarget(e.target);
     if (!el) return;
     const s = stateOf(el);
@@ -271,7 +271,7 @@ export function startLiquidPress(): () => void {
   };
 
   const onOver = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse" || reduced.matches) return;
+    if (e.pointerType !== "mouse") return;
     const el = findTarget(e.target);
     if (!el) return;
     const s = stateOf(el);
@@ -290,7 +290,7 @@ export function startLiquidPress(): () => void {
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if ((e.key !== "Enter" && e.key !== " ") || e.repeat || reduced.matches) return;
+    if ((e.key !== "Enter" && e.key !== " ") || e.repeat) return;
     const el = findTarget(e.target);
     if (!el || el !== e.target) return;
     stateOf(el).pulseUntil = performance.now() + KEY_PULSE_MS;
