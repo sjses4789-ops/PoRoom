@@ -5,6 +5,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { DisableRightClickAndDrag } from "@/components/disable-right-click-drag";
 import { PwaRegister } from "@/components/pwa-register";
+import { LiquidPress } from "@/components/liquid-press";
 import { isAppRequest } from "@/lib/app-mode";
 import { ADS_VISIBLE, ADSENSE_REVIEW_MODE } from "@/lib/adsense-review-mode";
 import { SITE_URL, SITE_NAME, SITE_TITLE_KO, SITE_KEYWORDS } from "@/lib/site";
@@ -164,6 +165,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <DisableRightClickAndDrag />
+        <LiquidPress />
         <PwaRegister />
         <GoogleAnalytics />
         <NextIntlClientProvider locale={locale} messages={messages}>
