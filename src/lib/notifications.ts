@@ -6,7 +6,7 @@ import { getLastWeekReport } from "@/lib/weekly-report";
 import { purgeExpiredChatImages } from "@/lib/chat-image-purge";
 import { kstDatePlusDays, todayKst } from "@/lib/time";
 
-export type NotificationKind = "whisper" | "report_resolved" | "challenge_result" | "weekly_report";
+export type NotificationKind = "whisper" | "report_resolved" | "challenge_result" | "weekly_report" | "announcement";
 
 export type NotificationItem = {
   id: string;
@@ -26,17 +26,20 @@ type Row = {
   created_at: string;
 };
 
-export async function getNotifications(): Promise<{ items: NotificationItem[]; unread: number }> {
+// 전체 공지(announcement)는 그릴 줄 아는 화면이 달라고 할 때만 내려준다 — 배포 전에 열어 둔 화면이나 예전 앱은
+// 모르는 종류를 받으면 알림창이 깨진다.
+export async function getNotifications(
+  withAnnouncements = false
+): Promise<{ items: NotificationItem[]; unread: number }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { items: [], unread: 0 };
 
-  const { data } = await supabase
-    .from("notifications")
-    .select("id,kind,params,link,read_at,created_at")
-    .eq("user_id", user.id)
+  let query = supabase.from("notifications").select("id,kind,params,link,read_at,created_at").eq("user_id", user.id);
+  if (!withAnnouncements) query = query.neq("kind", "announcement");
+  const { data } = await query
     .order("created_at", { ascending: false })
     .limit(50)
     .returns<Row[]>();
@@ -51,17 +54,19 @@ export async function getNotifications(): Promise<{ items: NotificationItem[]; u
   return { items, unread: items.filter((i) => !i.read).length };
 }
 
-export async function getUnreadNotificationCount(): Promise<number> {
+export async function getUnreadNotificationCount(withAnnouncements = false): Promise<number> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return 0;
-  const { count } = await supabase
+  let query = supabase
     .from("notifications")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
     .is("read_at", null);
+  if (!withAnnouncements) query = query.neq("kind", "announcement");
+  const { count } = await query;
   return count ?? 0;
 }
 

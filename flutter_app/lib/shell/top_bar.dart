@@ -126,7 +126,7 @@ class _BellButtonState extends State<_BellButton> {
   }
 
   Future<void> _refresh() async {
-    final n = await WebApi.rpc<int>('getUnreadNotificationCount');
+    final n = await WebApi.rpc<int>('getUnreadNotificationCount', [true]);
     if (mounted && n != null) setState(() => _unread = n);
   }
 

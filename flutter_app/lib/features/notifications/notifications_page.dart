@@ -16,7 +16,7 @@ class AppNotification {
   });
 
   final String id;
-  final String kind; // whisper | report_resolved | challenge_result | weekly_report
+  final String kind; // whisper | report_resolved | challenge_result | weekly_report | announcement
   final Map<String, dynamic> params;
   final bool read;
   final DateTime createdAt;
@@ -34,6 +34,11 @@ class AppNotification {
   /// 알림 한 줄 제목과(있으면) 보조 문구 — 웹의 벨(notifications-bell.tsx)과 같은 문구를 쓴다.
   ({String title, String? sub}) describe(L10n l10n) {
     switch (kind) {
+      case 'announcement':
+        return (
+          title: (params['title'] as String?) ?? '',
+          sub: params['body'] as String?,
+        );
       case 'whisper':
         final room = params['room'] as String?;
         return (
@@ -100,7 +105,7 @@ class AppNotification {
 // 웹의 서버 액션(getNotifications 등)을 그대로 부른다 — 웹과 같은 알림 목록이다.
 Future<List<AppNotification>> fetchNotifications() async {
   if (Env.preview) return _preview();
-  final json = await WebApi.rpc<Map<String, dynamic>>('getNotifications');
+  final json = await WebApi.rpc<Map<String, dynamic>>('getNotifications', [true]);
   if (json == null) throw Exception('notifications');
   return [
     for (final n in (json['items'] as List? ?? const []))

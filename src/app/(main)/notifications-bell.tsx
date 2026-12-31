@@ -45,11 +45,11 @@ export function NotificationsBell({ userId }: { userId: string }) {
   const [items, setItems] = useState<NotificationItem[] | null>(null);
 
   const refreshCount = useCallback(async () => {
-    setUnread(await getUnreadNotificationCount());
+    setUnread(await getUnreadNotificationCount(true));
   }, []);
 
   const loadList = useCallback(async () => {
-    const result = await getNotifications();
+    const result = await getNotifications(true);
     setItems(result.items);
     setUnread(result.unread);
   }, []);
@@ -119,6 +119,8 @@ export function NotificationsBell({ userId }: { userId: string }) {
   const describe = (n: NotificationItem): { title: string; sub?: string } => {
     const p = n.params;
     switch (n.kind) {
+      case "announcement":
+        return { title: String(p.title ?? ""), sub: p.body ? String(p.body) : undefined };
       case "whisper":
         return {
           title: t("whisper", { from: String(p.from ?? "") }),
@@ -155,6 +157,8 @@ export function NotificationsBell({ userId }: { userId: string }) {
             streak: Number(p.streak ?? 0),
           }),
         };
+      default:
+        return { title: t("title") };
     }
   };
 
@@ -265,7 +269,7 @@ export function NotificationsBell({ userId }: { userId: string }) {
                         <p className={`text-[13px] leading-snug ${n.read ? "text-neutral-500" : "font-medium text-neutral-900 dark:text-white"}`}>
                           {text.title}
                         </p>
-                        {text.sub && <p className="mt-0.5 text-[12px] text-neutral-500 dark:text-neutral-400">{text.sub}</p>}
+                        {text.sub && <p className="mt-0.5 whitespace-pre-line text-[12px] text-neutral-500 dark:text-neutral-400">{text.sub}</p>}
                         <p className="mt-0.5 text-[11px] text-neutral-400">
                           {formatRelativeTime(n.createdAt, {
                             justNow: t("justNow"),
