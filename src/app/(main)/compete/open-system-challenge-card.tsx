@@ -18,7 +18,8 @@ export function OpenSystemChallengeCard({
 }: {
   id: string;
   title: string;
-  subLabel: string;
+  /** 관리자 이벤트 표시. 기본 챌린지는 비운다. */
+  subLabel?: string;
   startDate: string;
   endDate: string;
   participantCount: number;
@@ -49,7 +50,7 @@ export function OpenSystemChallengeCard({
         </span>
       </div>
       <p className="text-[12px] text-neutral-400">
-        {t("metaLine", { startDate, endDate, resetLabel: subLabel })}
+        {subLabel ? t("metaLine", { startDate, endDate, resetLabel: subLabel }) : `${startDate} ~ ${endDate}`}
         {dailyTarget && t("dailyTargetSuffix", { target: dailyTarget.toLocaleString() })}
       </p>
       <button

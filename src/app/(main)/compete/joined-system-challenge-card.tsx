@@ -15,7 +15,8 @@ export async function JoinedSystemChallengeCard({
 }: {
   id: string;
   title: string;
-  subLabel: string;
+  /** 관리자 이벤트 표시. 기본 챌린지는 비운다. */
+  subLabel?: string;
   startDate: string;
   endDate: string;
   myTodayChars: number;
@@ -40,7 +41,7 @@ export async function JoinedSystemChallengeCard({
         <span className="min-w-0 truncate text-sm font-medium text-neutral-900 dark:text-white">
           {title}
         </span>
-        <span className="shrink-0 text-[12px] text-neutral-400">{subLabel}</span>
+        {subLabel && <span className="shrink-0 text-[12px] text-neutral-400">{subLabel}</span>}
       </div>
       <p className="text-[12px] text-neutral-400">
         {startDate} ~ {endDate}

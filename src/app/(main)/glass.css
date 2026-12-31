@@ -163,7 +163,7 @@
 .ui-glass input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
 .ui-glass select,
 .ui-glass textarea,
-.ui-glass button[class~="rounded-full"][class~="border"]:not([class*="w-12"], [class*="w-[92px]"], [class~="bg-neutral-900"]),
+.ui-glass button[class~="rounded-full"][class~="border"]:not([class~="w-9"], [class*="w-[92px]"], [class~="bg-neutral-900"]),
 .ui-glass span[class~="rounded-full"][class~="border"],
 .ui-glass span[class~="rounded-md"][class~="border"],
 .ui-glass div[class~="rounded-md"][class~="border"]:not([class~="border-neutral-400"], [class~="border-amber-300"]),

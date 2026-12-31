@@ -15,7 +15,8 @@ export function LanguageSwitcher() {
 
   return (
     <select
-      value={locale}
+      // 닫혀 있을 때는 언어 이름 대신 늘 "Language"를 보여 준다. 지금 언어는 목록에서 ✓로 표시.
+      value=""
       disabled={pending}
       onChange={(e) => {
         const next = e.target.value;
@@ -27,8 +28,12 @@ export function LanguageSwitcher() {
       aria-label="Language"
       className="shrink-0 rounded-full border border-neutral-200 bg-transparent px-2 py-0.5 text-[12px] font-medium text-neutral-500 outline-none transition hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800"
     >
+      <option value="" disabled hidden>
+        Language
+      </option>
       {LOCALES.map((l) => (
         <option key={l} value={l} className="text-neutral-900">
+          {l === locale ? "✓ " : ""}
           {LOCALE_LABEL[l]}
         </option>
       ))}

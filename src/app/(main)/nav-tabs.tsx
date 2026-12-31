@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ThemeToggle } from "./theme-toggle";
 import { LanguageSwitcher } from "./language-switcher";
 
 const TAB_HREFS = ["/main", "/feed", "/compete", "/ranking", "/rest"] as const;
@@ -40,7 +39,6 @@ export default function NavTabs() {
           </Link>
         );
       })}
-      <ThemeToggle />
       <LanguageSwitcher />
     </nav>
   );

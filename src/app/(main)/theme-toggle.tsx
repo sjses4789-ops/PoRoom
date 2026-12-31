@@ -9,7 +9,7 @@ const STORAGE_KEY = "poroom-theme";
 // 아이콘" 요구를 맞추려면 직접 그린 초승달 SVG를 fill로 칠해야 한다.
 function MoonIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden>
+    <svg viewBox="0 0 24 24" width="7" height="7" aria-hidden>
       <path fill="black" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
   );
@@ -50,15 +50,16 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-pressed={dark}
       aria-label={dark ? t("themeDark") : t("themeLight")}
+      // 크기는 로고 아래 BETA 배지에 맞춘다(높이 14px). 작아서 누르기 어렵지 않게 after로 누르는 범위만 넓힌다.
       // 기본(라이트) 테마: 트랙 전체(달 아이콘 쪽·해 쪽 모두)가 검정.
       // 다크 테마: 트랙 전체가 화이트.
-      className="relative flex h-6 w-12 shrink-0 items-center rounded-full border border-neutral-300 bg-black p-0.5 transition dark:border-neutral-600 dark:bg-white"
+      className="relative flex h-3.5 w-9 shrink-0 items-center rounded-full border border-neutral-300 bg-black p-px transition after:absolute after:-inset-x-1 after:-inset-y-2 dark:border-neutral-600 dark:bg-white"
     >
       <span
         // 기본 테마의 동그라미(해)는 검정이 아니어야 하므로 흰색으로,
         // 다크 테마의 동그라미는 회색 채움 안에 검정 달 아이콘을 담는다.
-        className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] leading-none shadow transition-transform duration-200 ${
-          dark ? "translate-x-6 bg-neutral-400" : "translate-x-0 bg-white"
+        className={`flex h-2.5 w-2.5 items-center justify-center rounded-full text-[7px] leading-none shadow transition-transform duration-200 ${
+          dark ? "translate-x-[22px] bg-neutral-400" : "translate-x-0 bg-white"
         }`}
       >
         {dark ? <MoonIcon /> : "☀️"}

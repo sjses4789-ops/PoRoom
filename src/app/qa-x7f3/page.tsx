@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import NavTabs from "../(main)/nav-tabs";
+import { ThemeToggle } from "../(main)/theme-toggle";
 
 // 로그인 없이도 (main) 레이아웃의 헤더(=테마 토글이 실제로 들어있는 곳)를
 // 그대로 재현해서 다크모드 관련 버그를 실제 배포 환경에서도 테스트할 수
@@ -23,6 +24,7 @@ export default function QaPage() {
               PoRoom
             </span>
           </Link>
+          <ThemeToggle />
         </div>
         <div className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:flex-1 md:px-0">
           <NavTabs />
@@ -30,7 +32,7 @@ export default function QaPage() {
       </header>
       <main className="flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-8">
         <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
-          로그인 없이 접근 가능한 내부 QA 페이지입니다. 위 네비게이션의 테마
+          로그인 없이 접근 가능한 내부 QA 페이지입니다. 위쪽 테마
           토글로 다크모드를 켠 뒤 새로고침해서 테마가 유지되는지 확인하세요.
         </div>
       </main>

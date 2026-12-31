@@ -475,7 +475,7 @@ export default async function CompetePage() {
                         key={c.id}
                         id={c.id}
                         title={c.kind ? tMeta(`${c.kind}.title`) : c.title}
-                        subLabel={c.kind ? tMeta(`${c.kind}.resetLabel`) : t("adminEventLabel")}
+                        subLabel={c.kind ? undefined : t("adminEventLabel")}
                         startDate={c.start_date ?? today}
                         endDate={c.end_date ?? today}
                         myTodayChars={myTodayChars}
@@ -505,7 +505,7 @@ export default async function CompetePage() {
                       key={c.id}
                       id={c.id}
                       title={c.kind ? tMeta(`${c.kind}.title`) : c.title}
-                      subLabel={c.kind ? tMeta(`${c.kind}.resetLabel`) : t("adminEventLabel")}
+                      subLabel={c.kind ? undefined : t("adminEventLabel")}
                       startDate={c.start_date ?? today}
                       endDate={c.end_date ?? today}
                       participantCount={c.participantCount}

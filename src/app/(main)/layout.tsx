@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ADSENSE_REVIEW_MODE, TIER_BADGE_VISIBLE } from "@/lib/adsense-review-mode";
 import { isAppRequest } from "@/lib/app-mode";
 import NavTabs from "./nav-tabs";
+import { ThemeToggle } from "./theme-toggle";
 import LogoutButton from "./logout-button";
 import { NotesInbox } from "./notes-inbox";
 import { NotificationsBell } from "./notifications-bell";
@@ -94,12 +95,15 @@ export default async function MainLayout({
               </span>
             </Link>
             {/* 베타 서비스 표시 — 마우스를 올리면 안내 문구가 보인다(홈페이지의 BETA 배지와 같은 모양). */}
-            <span
-              title={tLogin("landing.betaNotice")}
-              className="cursor-default rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold leading-none tracking-wide text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-            >
-              BETA
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span
+                title={tLogin("landing.betaNotice")}
+                className="cursor-default rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold leading-none tracking-wide text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+              >
+                BETA
+              </span>
+              <ThemeToggle />
+            </div>
           </div>
           <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400 md:hidden">
             {profile ? (
