@@ -496,7 +496,7 @@ function PipContent({
                 <span className="pointer-events-none absolute inset-x-0.5 top-0.5 z-[5] flex flex-col items-center drop-shadow-[0_4px_6px_rgb(0_0_0/0.4)]">
                   <span
                     data-pip-bubble=""
-                    className={`max-w-full rounded-lg px-2 py-1 text-[11px] leading-snug ring-1 ring-black/10 dark:ring-white/25 ${bubbleColor}`}
+                    className={`max-w-full rounded-lg px-2 py-1 text-[11px] font-bold leading-snug ring-1 ring-black/10 dark:ring-white/25 ${bubbleColor}`}
                   >
                     {/* 줄 제한은 안쪽에 건다 — 여백이 있는 상자에 걸면 넷째 줄이 여백으로 비친다. */}
                     <span className="line-clamp-3 break-words">
