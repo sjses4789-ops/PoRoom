@@ -25,5 +25,24 @@
     "weekdays": ["일", "월", "화", "수", "목", "금", "토"],
     "monthCount": "이번 달 출석 {count}일",
     "streak": "🔥 연속 출석 {count}일"
+  },
+  "greeting": {
+    "yearEnd": "작가님, 올해도 수고많으셨습니다. 내년에도 좋은 날들이 이어지길 바랍니다.",
+    "yearEndSign": "- 작가님의 앞날을 응원하는 운영자가.",
+    "newYear": "작가님, 새해 복 많이 받으세요. 올해 작업도 모두 잘 되실거에요!",
+    "close": "닫기",
+    "recapTitle": "일 년 동안의 발자취",
+    "chars": "글자수",
+    "charsValue": "{count}자",
+    "focus": "뽀모도로 집중",
+    "siteTime": "포룸 접속 시간",
+    "duration": "{hours}시간 {minutes}분",
+    "days": "기록한 날",
+    "daysValue": "{count}일",
+    "challenge": "챌린지 점수",
+    "scoreValue": "{count}점",
+    "typing": "타자 최고 속도",
+    "cpmValue": "{count}타",
+    "rank": "{total}명 중 {rank}위"
   }
 }

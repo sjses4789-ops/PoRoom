@@ -25,5 +25,24 @@
     "weekdays": ["日", "月", "火", "水", "木", "金", "土"],
     "monthCount": "今月の出席 {count}日",
     "streak": "🔥 連続出席 {count}日"
+  },
+  "greeting": {
+    "yearEnd": "作家さん、今年も本当にお疲れさまでした。来年も良い日々が続きますように。",
+    "yearEndSign": "- 作家さんのこれからを応援する運営者より。",
+    "newYear": "作家さん、あけましておめでとうございます。今年の作品もきっとすべてうまくいきますよ！",
+    "close": "閉じる",
+    "recapTitle": "一年間の足あと",
+    "chars": "文字数",
+    "charsValue": "{count}字",
+    "focus": "ポモドーロ集中",
+    "siteTime": "PoRoom滞在時間",
+    "duration": "{hours}時間{minutes}分",
+    "days": "記録した日",
+    "daysValue": "{count}日",
+    "challenge": "チャレンジ点数",
+    "scoreValue": "{count}点",
+    "typing": "タイピング最高速度",
+    "cpmValue": "{count}打",
+    "rank": "{total}人中{rank}位"
   }
 }

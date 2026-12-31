@@ -84,6 +84,8 @@ export async function updateSession(request: NextRequest) {
     // Vercel Cron이 부르는 정기 작업 — 로그인 없이 오고, 자체 비밀값(CRON_SECRET)으로 확인한다.
     request.nextUrl.pathname.startsWith("/api/cron/") ||
     request.nextUrl.pathname.startsWith("/api/client-error") ||
+    // 연말·새해 인사 — 비로그인 방문자도 부른다(라우트가 로그인 여부를 직접 확인).
+    request.nextUrl.pathname === "/api/greeting" ||
     isGoogleVerificationFile;
 
   // ADSENSE_REVIEW_MODE 동안은 "/"와 같은 논리로, 로그인 리다이렉트를

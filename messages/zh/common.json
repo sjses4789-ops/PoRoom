@@ -25,5 +25,24 @@
     "weekdays": ["日", "一", "二", "三", "四", "五", "六"],
     "monthCount": "本月出勤 {count} 天",
     "streak": "🔥 连续出勤 {count} 天"
+  },
+  "greeting": {
+    "yearEnd": "作家您好，今年辛苦了。愿明年好日子接连不断。",
+    "yearEndSign": "——为您的未来加油的运营者",
+    "newYear": "作家您好，新年快乐！今年的创作也一定会一切顺利！",
+    "close": "关闭",
+    "recapTitle": "这一年的足迹",
+    "chars": "字数",
+    "charsValue": "{count}字",
+    "focus": "番茄钟专注",
+    "siteTime": "PoRoom停留时间",
+    "duration": "{hours}小时{minutes}分钟",
+    "days": "记录天数",
+    "daysValue": "{count}天",
+    "challenge": "挑战积分",
+    "scoreValue": "{count}分",
+    "typing": "最快打字速度",
+    "cpmValue": "{count}字/分",
+    "rank": "{total}人中第{rank}名"
   }
 }

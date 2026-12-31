@@ -25,5 +25,24 @@
     "weekdays": ["S", "M", "T", "W", "T", "F", "S"],
     "monthCount": "{count} days attended this month",
     "streak": "🔥 {count}-day streak"
+  },
+  "greeting": {
+    "yearEnd": "Dear writer, thank you for all your hard work this year. May good days continue into the next.",
+    "yearEndSign": "- From the operator, cheering for your days ahead.",
+    "newYear": "Happy New Year, dear writer! All your work this year is going to go well!",
+    "close": "Close",
+    "recapTitle": "Your year in footsteps",
+    "chars": "Characters",
+    "charsValue": "{count}",
+    "focus": "Pomodoro focus",
+    "siteTime": "Time on PoRoom",
+    "duration": "{hours}h {minutes}m",
+    "days": "Days recorded",
+    "daysValue": "{count}",
+    "challenge": "Challenge score",
+    "scoreValue": "{count} pts",
+    "typing": "Best typing speed",
+    "cpmValue": "{count} CPM",
+    "rank": "Rank {rank} of {total}"
   }
 }
