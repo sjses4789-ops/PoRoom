@@ -109,7 +109,9 @@ export function RoomPip(props: Props) {
       const win = await pipApi()!.requestWindow({ width: 440, height: 620 });
       const doc = win.document;
       for (const node of document.querySelectorAll('link[rel="stylesheet"], style')) {
-        doc.head.append(node.cloneNode(true));
+        const copy = node.cloneNode(true) as HTMLElement;
+        if (copy instanceof HTMLLinkElement) copy.href = (node as HTMLLinkElement).href;
+        doc.head.append(copy);
       }
       doc.documentElement.className = document.documentElement.className;
       doc.documentElement.lang = document.documentElement.lang;
@@ -145,8 +147,10 @@ const SUB_BUTTON =
 const MAIN_BUTTON =
   "rounded-md bg-neutral-900 text-white transition hover:bg-neutral-700 disabled:opacity-50 dark:bg-white dark:text-neutral-900";
 
-function PipTimer({ roomName, timer }: { roomName: string; timer: Timer }) {
+function PipTimer({ timer }: { timer: Timer }) {
   const t = useTranslations("room.pomodoroPanel");
+  const tPip = useTranslations("room.pip");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const { phase, running, started } = timer;
   const color = PHASE_COLOR[phase];
   const mm = String(Math.floor(timer.remainingSeconds / 60)).padStart(2, "0");
@@ -158,8 +162,43 @@ function PipTimer({ roomName, timer }: { roomName: string; timer: Timer }) {
   ] as const;
 
   return (
-    <div className={`flex min-w-0 flex-col items-center gap-1.5 ${CARD}`}>
-      <p className="w-full truncate text-center text-[11px] text-neutral-500 dark:text-neutral-400">{roomName}</p>
+    <div data-pip-pane="" className={`relative flex min-w-0 flex-col items-center justify-center gap-2 ${CARD}`}>
+      <button
+        type="button"
+        onClick={() => setSettingsOpen((open) => !open)}
+        aria-expanded={settingsOpen}
+        aria-label={tPip("timeSettings")}
+        title={tPip("timeSettings")}
+        className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full text-base font-bold leading-none text-neutral-500 transition hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+      >
+        ⋮
+      </button>
+      {settingsOpen && (
+        <>
+          <div onClick={() => setSettingsOpen(false)} className="fixed inset-0 z-10" />
+          <div
+            data-pip-pop=""
+            className="absolute right-1 top-8 z-20 flex w-36 flex-col gap-1.5 rounded-lg border border-neutral-300 bg-white p-2.5 shadow-xl dark:border-neutral-700 dark:bg-neutral-900"
+          >
+            {durations.map(([label, value, onChange]) => (
+              <label key={label} className="flex items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+                {label}
+                <input
+                  type="number"
+                  min={1}
+                  value={value}
+                  // 방 화면과 같이, 타이머가 시작된 뒤에는 초기화해야 시간을 바꿀 수 있다.
+                  disabled={started}
+                  onChange={(e) => onChange(Number(e.target.value) || 1)}
+                  onKeyDown={(e) => e.key === "Enter" && setSettingsOpen(false)}
+                  className={`${FIELD} w-16! text-center`}
+                />
+              </label>
+            ))}
+            {started && <p className="text-[10px] leading-snug text-neutral-400">{tPip("resetFirst")}</p>}
+          </div>
+        </>
+      )}
       <div className="relative">
         <PomodoroDonut progress={timer.elapsedFraction} color={color} size={96} strokeWidth={12} />
         <span className="absolute inset-0 flex items-center justify-center text-xl font-bold tabular-nums text-neutral-900 dark:text-white">
@@ -189,22 +228,6 @@ function PipTimer({ roomName, timer }: { roomName: string; timer: Timer }) {
       <p className="text-xs font-semibold" style={{ color: phase === "idle" || !running ? "#8a8a8a" : color }}>
         {status}
       </p>
-      {/* 방 화면과 같이, 타이머가 시작된 뒤에는 초기화해야 시간을 바꿀 수 있다. */}
-      <div className="flex w-full gap-1.5">
-        {durations.map(([label, value, onChange]) => (
-          <label key={label} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-[11px] text-neutral-500">
-            {label}
-            <input
-              type="number"
-              min={1}
-              value={value}
-              disabled={started}
-              onChange={(e) => onChange(Number(e.target.value) || 1)}
-              className={`${FIELD} text-center`}
-            />
-          </label>
-        ))}
-      </div>
     </div>
   );
 }
@@ -223,7 +246,7 @@ function PipChars({ chars }: { chars: Chars }) {
       setCutInput("");
     };
     return (
-      <div className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
+      <div data-pip-pane="" className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
         <p className="text-xs font-semibold text-neutral-900 dark:text-white">{t("webtoon.title")}</p>
         <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
           {t("webtoon.cutCountLabel")}
@@ -248,7 +271,7 @@ function PipChars({ chars }: { chars: Chars }) {
 
   const { delta } = counter;
   return (
-    <div className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
+    <div data-pip-pane="" className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
       <p className="text-xs font-semibold text-neutral-900 dark:text-white">{t("title")}</p>
       <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
         {t("startChars")}
@@ -296,7 +319,6 @@ function PipChars({ chars }: { chars: Chars }) {
 type Bubble = { text: string | null; whisper: boolean; color: string | null; until: number };
 
 function PipContent({
-  roomName,
   timer,
   chars,
   participants,
@@ -342,6 +364,20 @@ function PipContent({
     return () => win.clearInterval(id);
   }, [win]);
 
+  // 리퀴드 글래스: 방 화면처럼 유리판의 빛이 마우스를 따라다닌다(방 화면의 것은 작은 창까지 닿지 않는다).
+  useEffect(() => {
+    if (!glass) return;
+    const move = (e: PointerEvent) => {
+      const pane = (e.target as Element | null)?.closest?.<HTMLElement>("[data-pip-pane], [data-pip-card]");
+      if (!pane) return;
+      const rect = pane.getBoundingClientRect();
+      pane.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      pane.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    };
+    win.document.addEventListener("pointermove", move, { passive: true });
+    return () => win.document.removeEventListener("pointermove", move);
+  }, [glass, win]);
+
   const connected = participants.filter((p) => p.isSelf || p.presence !== "offline");
   // 접속 표시가 늦게 따라오는 사람이 채팅을 치면 말풍선을 띄울 카드가 있어야 한다.
   const shown = participants.filter((p) => p.isSelf || p.presence !== "offline" || bubbles[p.id]);
@@ -349,10 +385,13 @@ function PipContent({
   const zoomFrame = zoomId ? frameOf(zoomId) : null;
 
   return (
-    <div className={`flex min-h-screen flex-col gap-2.5 p-2.5 ${glass ? "ui-glass" : "bg-white dark:bg-neutral-950"}`}>
+    <div
+      data-pip-glass={glass ? "" : undefined}
+      className={`flex min-h-screen flex-col gap-2.5 p-2.5 ${glass ? "ui-glass" : "bg-white dark:bg-neutral-950"}`}
+    >
       {/* 창이 좁으면 두 카드가 위아래로 쌓인다. */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(148px,1fr))] gap-2">
-        <PipTimer roomName={roomName} timer={timer} />
+        <PipTimer timer={timer} />
         <PipChars chars={chars} />
       </div>
 
@@ -437,10 +476,10 @@ function PipContent({
                 {[p.workStatus, count].filter(Boolean).join(" · ")}
               </p>
               {bubble && (
-                <span className="pointer-events-none absolute inset-x-0.5 top-0.5 z-[5] flex flex-col items-center">
+                <span className="pointer-events-none absolute inset-x-0.5 top-0.5 z-[5] flex flex-col items-center drop-shadow-[0_4px_6px_rgb(0_0_0/0.4)]">
                   <span
                     data-pip-bubble=""
-                    className={`max-w-full rounded-lg px-2 py-1 text-[11px] leading-snug shadow-md ring-1 ring-black/10 ${bubbleColor}`}
+                    className={`max-w-full rounded-lg px-2 py-1 text-[11px] leading-snug ring-1 ring-black/10 dark:ring-white/25 ${bubbleColor}`}
                   >
                     {/* 줄 제한은 안쪽에 건다 — 여백이 있는 상자에 걸면 넷째 줄이 여백으로 비친다. */}
                     <span className="line-clamp-3 break-words">

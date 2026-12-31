@@ -409,6 +409,8 @@
     "changeStatus": "Change status",
     "viewScreen": "View shared screen",
     "closeScreen": "Close",
-    "photo": "📷 Photo"
+    "photo": "📷 Photo",
+    "timeSettings": "Set focus and break time",
+    "resetFirst": "Reset the timer to change these."
   }
 }

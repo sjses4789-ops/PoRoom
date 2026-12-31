@@ -409,6 +409,8 @@
     "changeStatus": "상태 바꾸기",
     "viewScreen": "공유 화면 크게 보기",
     "closeScreen": "닫기",
-    "photo": "📷 사진"
+    "photo": "📷 사진",
+    "timeSettings": "집중·휴식 시간 설정",
+    "resetFirst": "타이머를 초기화하면 바꿀 수 있어요."
   }
 }

@@ -134,10 +134,11 @@ export default async function MainLayout({
             )}
           </div>
         </div>
-        <div className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 md:mx-0 md:flex-1 md:px-0">
+        {/* 가로 스크롤 상자로 두면 버튼에 올릴 때의 부푸는 움직임 때문에 스크롤바가 생긴다 — 좁으면 줄을 바꾼다. */}
+        <div className="min-w-0 md:flex-1">
           <NavTabs />
         </div>
-        <div className="hidden items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400 md:flex">
           {profile ? (
             <>
               {TIER_BADGE_VISIBLE && <TierBadgeButton isPremium={profile.is_premium} />}

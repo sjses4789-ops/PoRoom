@@ -409,6 +409,8 @@
     "changeStatus": "更改状态",
     "viewScreen": "放大共享画面",
     "closeScreen": "关闭",
-    "photo": "📷 照片"
+    "photo": "📷 照片",
+    "timeSettings": "设置专注和休息时间",
+    "resetFirst": "重置计时器后才能修改。"
   }
 }

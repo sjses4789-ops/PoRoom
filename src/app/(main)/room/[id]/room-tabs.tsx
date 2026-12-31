@@ -87,7 +87,7 @@ export function RoomTabs({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-1 overflow-x-auto border-b border-neutral-100 dark:border-neutral-800">
+      <div className="flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-neutral-100 dark:border-neutral-800">
         {TAB_KEYS.map((key) => {
           const unread = unreadCountFor(key);
           return (
