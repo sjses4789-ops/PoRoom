@@ -109,8 +109,13 @@ export default async function MainLayout({
             {profile ? (
               <>
                 {TIER_BADGE_VISIBLE && <TierBadgeButton isPremium={profile.is_premium} />}
-                {user && <NotificationsBell userId={user.id} />}
-                {user && <NotesInbox userId={user.id} />}
+                {user && (
+                  // 아이콘 버튼에 자체 여백이 있어 간격은 좁게 둔다.
+                  <div className="flex items-center gap-0.5">
+                    <NotificationsBell userId={user.id} />
+                    <NotesInbox userId={user.id} />
+                  </div>
+                )}
                 <Link
                   href="/me"
                   className="max-w-[100px] truncate font-bold text-neutral-900 hover:underline dark:text-white"
@@ -136,8 +141,13 @@ export default async function MainLayout({
           {profile ? (
             <>
               {TIER_BADGE_VISIBLE && <TierBadgeButton isPremium={profile.is_premium} />}
-              {user && <NotificationsBell userId={user.id} />}
-                {user && <NotesInbox userId={user.id} />}
+              {user && (
+                // 아이콘 버튼에 자체 여백이 있어 간격은 좁게 둔다.
+                <div className="flex items-center gap-0.5">
+                  <NotificationsBell userId={user.id} />
+                  <NotesInbox userId={user.id} />
+                </div>
+              )}
               <Link
                 href="/me"
                 className="max-w-[160px] truncate font-bold text-neutral-900 hover:underline dark:text-white"

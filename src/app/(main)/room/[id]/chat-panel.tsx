@@ -32,6 +32,9 @@ export type ChatMessage = {
 // 사진만 보내는 메시지의 content — content는 not null이고, 앱/구버전 화면은 이 글자를 그대로 보여 준다.
 const IMAGE_ONLY_CONTENT = "📷";
 
+// 새로 올라온 메시지와 보낸 사람이 고른 말풍선 색.
+export type ChatAnnouncement = ChatMessage & { color: string | null };
+
 export type LatestNotice = {
   title: string;
   content: string;
@@ -96,6 +99,7 @@ export function ChatPanel({
   onActivity,
   collapsed,
   onToggleCollapsed,
+  onNewMessage,
 }: {
   roomId: string;
   selfId: string;
@@ -113,6 +117,7 @@ export function ChatPanel({
   onActivity?: () => void;
   collapsed: boolean;
   onToggleCollapsed: () => void;
+  onNewMessage?: (message: ChatAnnouncement) => void;
 }) {
   const t = useTranslations("room.chatPanel");
   const tCommon = useTranslations("room.common");
@@ -180,6 +185,12 @@ export function ChatPanel({
       ? selfColor
       : members.find((m) => m.id === userId)?.chatColor ?? null;
 
+  // 실시간 구독(effect) 안에서도 최신 색·콜백을 쓰도록 ref로 들고 있는다.
+  const announceRef = useRef<(m: ChatMessage) => void>(() => {});
+  useEffect(() => {
+    announceRef.current = (m) => onNewMessage?.({ ...m, color: colorOf(m.userId) });
+  });
+
   // postgres_changes replication can lag or silently miss events behind
   // RLS, so new messages are pushed live via Broadcast instead — the same
   // mechanism Presence already uses reliably in this app. The DB insert
@@ -245,6 +256,7 @@ export function ChatPanel({
       const msg = rowToMessage(data);
       if (messagesRef.current.some((m) => m.id === msg.id)) return;
       setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+      announceRef.current(msg);
       if (collapsedRef.current && msg.userId !== selfId) setUnreadCount((c) => c + 1);
     };
     const confirmDeleted = async (payload: unknown) => {
@@ -361,6 +373,7 @@ export function ChatPanel({
       imagePath: data.image_path ?? null,
     };
     setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
+    announceRef.current(message);
     if (message.targetUserId) {
       sendWhisperBroadcast(message.targetUserId, message);
     } else {

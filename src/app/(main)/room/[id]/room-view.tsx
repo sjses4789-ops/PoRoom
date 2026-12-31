@@ -15,10 +15,10 @@ import { blockUser, getBlockerIds, reportMessage, reportUser, unblockUser } from
 import { BlockedListDialog } from "./blocked-list-dialog";
 import { NoteDialog } from "@/components/note-dialog";
 import { sendNote } from "@/lib/notes";
-import { ChatPanel, type ChatMessage, type LatestNotice } from "./chat-panel";
+import { ChatPanel, type ChatAnnouncement, type ChatMessage, type LatestNotice } from "./chat-panel";
 import { PomodoroPanel } from "./pomodoro-panel";
 import { RoomPip } from "./room-pip";
-import { CharInput } from "./char-input";
+import { CharInput, useCharCounter } from "./char-input";
 import { sumTotals, type DailyRecord } from "@/lib/records";
 import { recordChars, touchLastSeen, setWorkStatus, type RecordVisibility } from "@/lib/rooms";
 import { effectiveRecordDate, toLocalDateKey } from "@/lib/time";
@@ -252,6 +252,19 @@ export function RoomView({
     recordChars(roomId, n, effectiveRecordDate(sessionStartRef.current));
   };
 
+  const charCounter = useCharCounter(addChars);
+  // 채팅의 새 메시지를 작은 창(말풍선)으로 전달하는 통로.
+  const [chatFeed] = useState(() => {
+    const listeners = new Set<(m: ChatAnnouncement) => void>();
+    return {
+      emit: (m: ChatAnnouncement) => listeners.forEach((listener) => listener(m)),
+      subscribe: (listener: (m: ChatAnnouncement) => void) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+    };
+  });
+
   // 기록 탭(RoomRecordsPanel)에서 오늘 날짜의 글자수를 수정하면, 형제
   // 컴포넌트인 이곳에도 그 변화량이 즉시 반영되도록 구독한다.
   const todayCharsSync = useTodayCharsSync();
@@ -463,6 +476,7 @@ export function RoomView({
             onActivity={reportTyping}
             collapsed={chatCollapsed}
             onToggleCollapsed={() => setChatCollapsed((v) => !v)}
+            onNewMessage={chatFeed.emit}
           />
           {/* 채팅창 오른쪽 경계를 드래그해서 너비를 조절한다 — 접힌
               상태에서는 조절할 너비가 없으므로 숨긴다. */}
@@ -672,28 +686,42 @@ export function RoomView({
             pause={handlePause}
             reset={handleReset}
           />
-          <RoomPip
-            roomName={roomName}
-            phase={displayPhase}
-            running={displayRunning}
-            remainingSeconds={displayRemainingSeconds}
-            elapsedFraction={displayElapsedFraction}
-            started={displayStarted}
-            start={handleStart}
-            pause={handlePause}
-            reset={handleReset}
-            participants={visibleParticipants}
-            onTick={() => {
-              pomodoro.tickNow();
-              setPipTick((n) => n + 1);
-            }}
-          />
           <CharInput
             todayChars={todayChars}
             todayGoalChars={selfTodayGoalChars}
             onAdd={addChars}
+            counter={charCounter}
             onActivity={reportTyping}
             position={selfPosition}
+          />
+          <RoomPip
+            roomName={roomName}
+            timer={{
+              phase: displayPhase,
+              running: displayRunning,
+              remainingSeconds: displayRemainingSeconds,
+              elapsedFraction: displayElapsedFraction,
+              started: displayStarted,
+              focusMinutes: pomodoro.focusMinutes,
+              breakMinutes: pomodoro.breakMinutes,
+              onChangeFocus: pomodoro.setFocusMinutes,
+              onChangeBreak: pomodoro.setBreakMinutes,
+              start: handleStart,
+              pause: handlePause,
+              reset: handleReset,
+            }}
+            chars={{ counter: charCounter, position: selfPosition, onAdd: addChars, onActivity: reportTyping }}
+            participants={visibleParticipants}
+            hiddenIds={[...blockedIds, ...blockedByIds]}
+            chatFeed={chatFeed}
+            frameOf={(id) => (id === selfId ? screenShare.previewUrl : getScreenFrame(id))}
+            isSharing={screenShare.isSharing}
+            onToggleShare={screenShare.toggleFrom}
+            onChangeWorkStatus={handleChangeWorkStatus}
+            onTick={() => {
+              pomodoro.tickNow();
+              setPipTick((n) => n + 1);
+            }}
           />
         </div>
     </div>

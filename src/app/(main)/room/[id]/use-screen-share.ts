@@ -144,6 +144,8 @@ export function useScreenShare(onFrame: (dataUrl: string) => void, onStop: () =>
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stopTickerRef = useRef<(() => void) | null>(null);
   const sourceRef = useRef<FrameSource | null>(null);
+  // 작은 창 쪽에서 화면을 고른 경우, 그 창이 닫히면 공유도 끝내기 위한 정리 함수.
+  const detachRef = useRef<(() => void) | null>(null);
   const onFrameRef = useRef(onFrame);
   const onStopRef = useRef(onStop);
   useEffect(() => {
@@ -152,6 +154,8 @@ export function useScreenShare(onFrame: (dataUrl: string) => void, onStop: () =>
   }, [onFrame, onStop]);
 
   const stop = useCallback(() => {
+    detachRef.current?.();
+    detachRef.current = null;
     stopTickerRef.current?.();
     stopTickerRef.current = null;
     sourceRef.current?.dispose();
@@ -166,18 +170,29 @@ export function useScreenShare(onFrame: (dataUrl: string) => void, onStop: () =>
     });
   }, []);
 
-  const start = useCallback(async () => {
+  // fallback: 작은 창(PiP)에서 누른 경우의 그 창. 먼저 방 탭에서 화면 선택을 띄워 보고(작은 창을 닫아도
+  // 공유가 유지된다), 브라우저가 방 탭에서는 안 된다고 하면 작은 창에서 다시 띄운다. 둘 다 안 되면 "blocked".
+  const start = useCallback(async (fallback?: Window): Promise<"blocked" | void> => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getDisplayMedia) {
       window.alert(t("shareUnsupported"));
       return;
     }
 
+    const options = { video: true, audio: false };
+    // 선택 창에서 취소했거나 권한을 거부한 경우(NotAllowedError)는 조용히 무시.
+    const cancelled = (e: unknown) => (e as { name?: string } | null)?.name === "NotAllowedError";
     let stream: MediaStream;
     try {
-      stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-    } catch {
-      // 선택 창에서 취소했거나 권한을 거부한 경우 — 조용히 무시.
-      return;
+      stream = await navigator.mediaDevices.getDisplayMedia(options);
+    } catch (e) {
+      if (!fallback || cancelled(e)) return;
+      try {
+        stream = await fallback.navigator.mediaDevices.getDisplayMedia(options);
+      } catch (e2) {
+        return cancelled(e2) ? undefined : "blocked";
+      }
+      fallback.addEventListener("pagehide", stop);
+      detachRef.current = () => fallback.removeEventListener("pagehide", stop);
     }
 
     streamRef.current = stream;
@@ -247,11 +262,15 @@ export function useScreenShare(onFrame: (dataUrl: string) => void, onStop: () =>
 
   const toggle = useCallback(() => {
     if (isSharing) stop();
-    else start();
+    else void start();
   }, [isSharing, start, stop]);
+  const toggleFrom = useCallback(
+    async (win: Window) => (isSharing ? stop() : start(win)),
+    [isSharing, start, stop]
+  );
 
   // 방을 나가거나 컴포넌트가 사라질 때 공유 중이던 스트림을 정리한다.
   useEffect(() => stop, [stop]);
 
-  return { isSharing, previewUrl, toggle };
+  return { isSharing, previewUrl, toggle, toggleFrom };
 }

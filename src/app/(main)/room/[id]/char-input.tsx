@@ -6,33 +6,11 @@ import { setDailyCharGoal } from "@/lib/daily-goal";
 
 const BASELINE_KEY = "poroom:char-baseline";
 
-export function CharInput({
-  todayChars,
-  todayGoalChars,
-  onAdd,
-  onActivity,
-  position = "novelist",
-}: {
-  todayChars: number;
-  todayGoalChars: number;
-  onAdd: (n: number) => void;
-  onActivity?: () => void;
-  // 웹툰 작가는 "시작 전/현재 글자수"로 델타를 계산하는 방식 대신, 오늘
-  // 작업한 컷 수를 그때그때 더하는 훨씬 단순한 입력으로 바뀐다.
-  position?: "novelist" | "webtoon";
-}) {
-  const isWebtoon = position === "webtoon";
-  const t = useTranslations("room.charInput");
-  const tw = useTranslations("room.charInput.webtoon");
-  const tCommon = useTranslations("room.common");
-  const unit = isWebtoon ? tCommon("cutUnit") : tCommon("charUnit");
+// "시작 전/현재 글자수" 값과 기록 동작. 방 화면의 입력칸과 작은 창(PiP)이 하나를 같이 써야
+// 한쪽에서 기록한 글자수를 다른 쪽에서 한 번 더 기록하는 일이 없다.
+export function useCharCounter(onAdd: (n: number) => void) {
   const [baseline, setBaseline] = useState("0");
   const [current, setCurrent] = useState("");
-  const [cutInput, setCutInput] = useState("");
-  const [goalChars, setGoalChars] = useState(todayGoalChars);
-  const [goalOpen, setGoalOpen] = useState(false);
-  const [goalInput, setGoalInput] = useState(String(todayGoalChars || ""));
-  const [goalPending, setGoalPending] = useState(false);
 
   // 작품 선택이 없어진 대신, 마지막으로 기록한 "현재 글자수"를 이 브라우저에 기억해 두었다가
   // 다음에 열었을 때 "시작 전 글자수"로 채워 준다(안 그러면 매번 0에서 시작해 큰 값이 기록된다).
@@ -53,7 +31,7 @@ export function CharInput({
   const currentNum = current.trim() === "" ? baselineNum : Number(current) || 0;
   const delta = currentNum - baselineNum;
 
-  const calculate = () => {
+  const record = () => {
     if (delta === 0) return;
     onAdd(delta);
     setBaseline(String(currentNum));
@@ -62,6 +40,41 @@ export function CharInput({
       window.localStorage.setItem(BASELINE_KEY, String(currentNum));
     } catch {}
   };
+
+  return { baseline, setBaseline, current, setCurrent, delta, record };
+}
+
+export type CharCounter = ReturnType<typeof useCharCounter>;
+
+export function CharInput({
+  todayChars,
+  todayGoalChars,
+  onAdd,
+  counter,
+  onActivity,
+  position = "novelist",
+}: {
+  todayChars: number;
+  todayGoalChars: number;
+  onAdd: (n: number) => void;
+  counter: CharCounter;
+  onActivity?: () => void;
+  // 웹툰 작가는 "시작 전/현재 글자수"로 델타를 계산하는 방식 대신, 오늘
+  // 작업한 컷 수를 그때그때 더하는 훨씬 단순한 입력으로 바뀐다.
+  position?: "novelist" | "webtoon";
+}) {
+  const isWebtoon = position === "webtoon";
+  const t = useTranslations("room.charInput");
+  const tw = useTranslations("room.charInput.webtoon");
+  const tCommon = useTranslations("room.common");
+  const unit = isWebtoon ? tCommon("cutUnit") : tCommon("charUnit");
+  const [cutInput, setCutInput] = useState("");
+  const [goalChars, setGoalChars] = useState(todayGoalChars);
+  const [goalOpen, setGoalOpen] = useState(false);
+  const [goalInput, setGoalInput] = useState(String(todayGoalChars || ""));
+  const [goalPending, setGoalPending] = useState(false);
+
+  const { baseline, setBaseline, current, setCurrent, delta, record: calculate } = counter;
 
   const cutCount = Math.max(0, Math.floor(Number(cutInput)) || 0);
   const addCuts = () => {

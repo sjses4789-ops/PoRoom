@@ -403,6 +403,12 @@
     "hint": "小窗会浮在其他程序上方，离开房间后关闭。",
     "failed": "无法打开小窗。",
     "online": "在线 {count}人",
-    "offline": "离线 {count}人"
+    "shareStart": "共享屏幕",
+    "shareStop": "停止共享",
+    "shareBlocked": "无法从小窗开始。请点击房间页面的摄像头按钮。",
+    "changeStatus": "更改状态",
+    "viewScreen": "放大共享画面",
+    "closeScreen": "关闭",
+    "photo": "📷 照片"
   }
 }

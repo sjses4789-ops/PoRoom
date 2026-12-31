@@ -34,6 +34,8 @@ export function WorkStatusPicker({
   onChange,
   onPastelBg = false,
   position = "novelist",
+  trigger,
+  triggerLabel,
 }: {
   current: string | null;
   onChange: (status: string | null) => void;
@@ -41,6 +43,9 @@ export function WorkStatusPicker({
   // background, which stays light regardless of theme.
   onPastelBg?: boolean;
   position?: "novelist" | "webtoon";
+  // 주면 글자 버튼 대신 이 내용(캐릭터 그림)이 버튼이 된다.
+  trigger?: React.ReactNode;
+  triggerLabel?: string;
 }) {
   const t = useTranslations("room.workStatusPicker");
   const [open, setOpen] = useState(false);
@@ -55,18 +60,24 @@ export function WorkStatusPicker({
   };
 
   return (
-    <div className="relative inline-block">
+    <div className={trigger ? "relative block w-full" : "relative inline-block"}>
       <button
         type="button"
         onClick={(e) => {
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className={`rounded-full border border-neutral-200 px-2 py-0.5 text-[11px] font-medium transition hover:bg-neutral-50 dark:border-neutral-600 dark:hover:bg-neutral-800 ${
-          onPastelBg ? "text-neutral-600" : "text-neutral-600 dark:text-neutral-300"
-        }`}
+        aria-label={triggerLabel}
+        title={triggerLabel}
+        className={
+          trigger
+            ? "block w-full cursor-pointer"
+            : `rounded-full border border-neutral-200 px-2 py-0.5 text-[11px] font-medium transition hover:bg-neutral-50 dark:border-neutral-600 dark:hover:bg-neutral-800 ${
+                onPastelBg ? "text-neutral-600" : "text-neutral-600 dark:text-neutral-300"
+              }`
+        }
       >
-        {current ?? t("setStatus")}
+        {trigger ?? current ?? t("setStatus")}
       </button>
 
       {open && (
@@ -80,7 +91,7 @@ export function WorkStatusPicker({
           />
           <div
             onClick={(e) => e.stopPropagation()}
-            className="fixed left-1/2 top-1/2 z-20 w-[min(16rem,calc(100vw-2.5rem))] -translate-x-1/2 -translate-y-1/2 rounded-md border border-neutral-300 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+            className="fixed left-1/2 top-1/2 z-20 max-h-[calc(100vh-1rem)] overflow-y-auto w-[min(16rem,calc(100vw-2.5rem))] -translate-x-1/2 -translate-y-1/2 rounded-md border border-neutral-300 bg-white p-3 shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
           >
             {!customMode ? (
               <div className="flex flex-col gap-1">

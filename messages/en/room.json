@@ -403,6 +403,12 @@
     "hint": "Stays on top of other programs. Closes when you leave the room.",
     "failed": "Couldn't open the mini window.",
     "online": "{count} online",
-    "offline": "{count} offline"
+    "shareStart": "Share screen",
+    "shareStop": "Stop sharing",
+    "shareBlocked": "Couldn't start from the mini window. Use the camera button on the room page.",
+    "changeStatus": "Change status",
+    "viewScreen": "View shared screen",
+    "closeScreen": "Close",
+    "photo": "📷 Photo"
   }
 }

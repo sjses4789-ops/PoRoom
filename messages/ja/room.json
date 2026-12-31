@@ -403,6 +403,12 @@
     "hint": "他のアプリの上に表示されます。ルームを離れると閉じます。",
     "failed": "小さいウィンドウを開けませんでした。",
     "online": "接続中 {count}人",
-    "offline": "未接続 {count}人"
+    "shareStart": "画面共有",
+    "shareStop": "共有を停止",
+    "shareBlocked": "小さいウィンドウからは開始できません。ルーム画面のカメラボタンを押してください。",
+    "changeStatus": "ステータスを変更",
+    "viewScreen": "共有画面を拡大",
+    "closeScreen": "閉じる",
+    "photo": "📷 写真"
   }
 }

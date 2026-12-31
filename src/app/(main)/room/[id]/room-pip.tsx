@@ -5,8 +5,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { characterSrc } from "@/lib/characters";
+import { chatBubbleClass } from "@/lib/palette";
 import { workStatusBg } from "@/lib/work-status-colors";
 import { PomodoroDonut } from "./pomodoro-donut";
+import { WorkStatusPicker } from "./work-status-picker";
+import type { CharCounter } from "./char-input";
+import type { ChatAnnouncement } from "./chat-panel";
 import type { ParticipantData } from "./participant-card";
 import type { Phase } from "./use-pomodoro";
 
@@ -16,6 +20,7 @@ import type { Phase } from "./use-pomodoro";
 type PipApi = { requestWindow(options: { width: number; height: number }): Promise<Window> };
 const pipApi = () => (window as Window & { documentPictureInPicture?: PipApi }).documentPictureInPicture;
 const subscribeNever = () => () => {};
+const BUBBLE_MS = 7000;
 
 const PHASE_COLOR: Record<Phase | "idle", string> = {
   focus: "#c17b7b",
@@ -23,17 +28,40 @@ const PHASE_COLOR: Record<Phase | "idle", string> = {
   idle: "#d4d4d4",
 };
 
-type Props = {
-  roomName: string;
+type Timer = {
   phase: Phase | "idle";
   running: boolean;
   remainingSeconds: number;
   elapsedFraction: number;
   started: boolean;
+  focusMinutes: number;
+  breakMinutes: number;
+  onChangeFocus: (v: number) => void;
+  onChangeBreak: (v: number) => void;
   start: () => void;
   pause: () => void;
   reset: () => void;
+};
+
+type Chars = {
+  counter: CharCounter;
+  position: "novelist" | "webtoon";
+  onAdd: (n: number) => void;
+  onActivity: () => void;
+};
+
+type Props = {
+  roomName: string;
+  timer: Timer;
+  chars: Chars;
   participants: ParticipantData[];
+  /** 말풍선을 띄우지 않을 사람(차단한/나를 차단한 사람). */
+  hiddenIds: string[];
+  chatFeed: { subscribe: (listener: (m: ChatAnnouncement) => void) => () => void };
+  frameOf: (userId: string) => string | null;
+  isSharing: boolean;
+  onToggleShare: (win: Window) => Promise<"blocked" | void>;
+  onChangeWorkStatus: (status: string | null) => void;
   /** 작은 창이 열려 있는 동안 1초마다 — 뒤에 있는 탭의 타이머는 느려지므로 작은 창이 대신 깨운다. */
   onTick: () => void;
 };
@@ -78,7 +106,7 @@ export function RoomPip(props: Props) {
     }
     setFailed(false);
     try {
-      const win = await pipApi()!.requestWindow({ width: 340, height: 440 });
+      const win = await pipApi()!.requestWindow({ width: 440, height: 620 });
       const doc = win.document;
       for (const node of document.querySelectorAll('link[rel="stylesheet"], style')) {
         doc.head.append(node.cloneNode(true));
@@ -104,96 +132,277 @@ export function RoomPip(props: Props) {
         ⧉ {pip ? t("close") : t("open")}
       </button>
       <p className="text-center text-[11px] text-neutral-400">{failed ? t("failed") : t("hint")}</p>
-      {pip && createPortal(<PipContent {...props} glass={pip.glass} />, pip.root)}
+      {pip && createPortal(<PipContent {...props} glass={pip.glass} win={pip.win} />, pip.root)}
     </div>
   );
 }
 
+const CARD = "rounded-sm border border-neutral-400 p-2.5 dark:border-neutral-600";
+const FIELD =
+  "w-full min-w-0 rounded-md border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 outline-none focus:border-neutral-400 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white";
+const SUB_BUTTON =
+  "flex h-8 w-9 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800";
+const MAIN_BUTTON =
+  "rounded-md bg-neutral-900 text-white transition hover:bg-neutral-700 disabled:opacity-50 dark:bg-white dark:text-neutral-900";
+
+function PipTimer({ roomName, timer }: { roomName: string; timer: Timer }) {
+  const t = useTranslations("room.pomodoroPanel");
+  const { phase, running, started } = timer;
+  const color = PHASE_COLOR[phase];
+  const mm = String(Math.floor(timer.remainingSeconds / 60)).padStart(2, "0");
+  const ss = String(timer.remainingSeconds % 60).padStart(2, "0");
+  const status = t(phase === "idle" ? "status.idle" : !running ? "status.paused" : `status.${phase}`);
+  const durations = [
+    [t("focusLabel"), timer.focusMinutes, timer.onChangeFocus],
+    [t("breakLabel"), timer.breakMinutes, timer.onChangeBreak],
+  ] as const;
+
+  return (
+    <div className={`flex min-w-0 flex-col items-center gap-1.5 ${CARD}`}>
+      <p className="w-full truncate text-center text-[11px] text-neutral-500 dark:text-neutral-400">{roomName}</p>
+      <div className="relative">
+        <PomodoroDonut progress={timer.elapsedFraction} color={color} size={96} strokeWidth={12} />
+        <span className="absolute inset-0 flex items-center justify-center text-xl font-bold tabular-nums text-neutral-900 dark:text-white">
+          {mm}:{ss}
+        </span>
+      </div>
+      <div className="flex gap-1.5">
+        {!running ? (
+          <button
+            type="button"
+            onClick={timer.start}
+            aria-label={started ? t("resume") : t("start")}
+            title={started ? t("resume") : t("start")}
+            className={`flex h-8 w-9 items-center justify-center text-sm ${MAIN_BUTTON}`}
+          >
+            ▶
+          </button>
+        ) : (
+          <button type="button" onClick={timer.pause} aria-label={t("pause")} title={t("pause")} className={SUB_BUTTON}>
+            ❚❚
+          </button>
+        )}
+        <button type="button" onClick={timer.reset} aria-label={t("reset")} title={t("reset")} className={SUB_BUTTON}>
+          ↺
+        </button>
+      </div>
+      <p className="text-xs font-semibold" style={{ color: phase === "idle" || !running ? "#8a8a8a" : color }}>
+        {status}
+      </p>
+      {/* 방 화면과 같이, 타이머가 시작된 뒤에는 초기화해야 시간을 바꿀 수 있다. */}
+      <div className="flex w-full gap-1.5">
+        {durations.map(([label, value, onChange]) => (
+          <label key={label} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-[11px] text-neutral-500">
+            {label}
+            <input
+              type="number"
+              min={1}
+              value={value}
+              disabled={started}
+              onChange={(e) => onChange(Number(e.target.value) || 1)}
+              className={`${FIELD} text-center`}
+            />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PipChars({ chars }: { chars: Chars }) {
+  const t = useTranslations("room.charInput");
+  const tCommon = useTranslations("room.common");
+  const [cutInput, setCutInput] = useState("");
+  const { counter, onAdd, onActivity } = chars;
+
+  if (chars.position === "webtoon") {
+    const cuts = Math.max(0, Math.floor(Number(cutInput)) || 0);
+    const addCuts = () => {
+      if (cuts <= 0) return;
+      onAdd(cuts);
+      setCutInput("");
+    };
+    return (
+      <div className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
+        <p className="text-xs font-semibold text-neutral-900 dark:text-white">{t("webtoon.title")}</p>
+        <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
+          {t("webtoon.cutCountLabel")}
+          <input
+            type="number"
+            min={0}
+            value={cutInput}
+            onChange={(e) => {
+              setCutInput(e.target.value);
+              onActivity();
+            }}
+            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && addCuts()}
+            className={FIELD}
+          />
+        </label>
+        <button type="button" onClick={addCuts} disabled={cuts <= 0} className={`px-3 py-1.5 text-xs font-medium ${MAIN_BUTTON}`}>
+          {t("webtoon.addLabel")}
+        </button>
+      </div>
+    );
+  }
+
+  const { delta } = counter;
+  return (
+    <div className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
+      <p className="text-xs font-semibold text-neutral-900 dark:text-white">{t("title")}</p>
+      <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
+        {t("startChars")}
+        <input
+          type="number"
+          min={0}
+          value={counter.baseline}
+          onChange={(e) => counter.setBaseline(e.target.value)}
+          className={FIELD}
+        />
+      </label>
+      <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
+        {t("currentChars")}
+        <input
+          type="number"
+          min={0}
+          value={counter.current}
+          onChange={(e) => {
+            counter.setCurrent(e.target.value);
+            onActivity();
+          }}
+          onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && counter.record()}
+          className={FIELD}
+        />
+      </label>
+      <div className="flex items-center justify-between gap-1">
+        <span className={`truncate text-[11px] tabular-nums ${delta < 0 ? "text-red-500" : "text-neutral-400"}`}>
+          {delta > 0 ? "+" : ""}
+          {delta.toLocaleString()}
+          {tCommon("charUnit")}
+        </span>
+        <button
+          type="button"
+          onClick={counter.record}
+          disabled={delta === 0}
+          className={`shrink-0 px-3 py-1.5 text-xs font-medium ${MAIN_BUTTON}`}
+        >
+          {t("calculate")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type Bubble = { text: string | null; whisper: boolean; color: string | null; until: number };
+
 function PipContent({
   roomName,
-  phase,
-  running,
-  remainingSeconds,
-  elapsedFraction,
-  started,
-  start,
-  pause,
-  reset,
+  timer,
+  chars,
   participants,
+  hiddenIds,
+  chatFeed,
+  frameOf,
+  isSharing,
+  onToggleShare,
+  onChangeWorkStatus,
   glass,
-}: Props & { glass: boolean }) {
+  win,
+}: Props & { glass: boolean; win: Window }) {
   const t = useTranslations("room.pip");
-  const tTimer = useTranslations("room.pomodoroPanel");
   const tCommon = useTranslations("room.common");
-  const color = PHASE_COLOR[phase];
-  const mm = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
-  const ss = String(remainingSeconds % 60).padStart(2, "0");
-  const status = tTimer(phase === "idle" ? "status.idle" : !running ? "status.paused" : `status.${phase}`);
-  const online = participants.filter((p) => p.isSelf || p.presence !== "offline");
-  const offlineCount = participants.length - online.length;
+  const [bubbles, setBubbles] = useState<Record<string, Bubble>>({});
+  const [zoomId, setZoomId] = useState<string | null>(null);
+  const [shareBlocked, setShareBlocked] = useState(false);
+
+  useEffect(
+    () =>
+      chatFeed.subscribe((m) =>
+        setBubbles((prev) => ({
+          ...prev,
+          [m.userId]: {
+            text: m.imagePath ? null : m.content,
+            whisper: Boolean(m.targetUserId),
+            color: m.color,
+            until: Date.now() + BUBBLE_MS,
+          },
+        }))
+      ),
+    [chatFeed]
+  );
+  // 지난 말풍선 지우기 — 뒤에 있는 탭의 타이머는 느려서 작은 창의 타이머를 쓴다.
+  useEffect(() => {
+    const id = win.setInterval(() => {
+      setBubbles((prev) => {
+        const now = Date.now();
+        const rest = Object.entries(prev).filter(([, b]) => b.until > now);
+        return rest.length === Object.keys(prev).length ? prev : Object.fromEntries(rest);
+      });
+    }, 1000);
+    return () => win.clearInterval(id);
+  }, [win]);
+
+  const connected = participants.filter((p) => p.isSelf || p.presence !== "offline");
+  // 접속 표시가 늦게 따라오는 사람이 채팅을 치면 말풍선을 띄울 카드가 있어야 한다.
+  const shown = participants.filter((p) => p.isSelf || p.presence !== "offline" || bubbles[p.id]);
+  const zoomed = zoomId ? participants.find((p) => p.id === zoomId) : undefined;
+  const zoomFrame = zoomId ? frameOf(zoomId) : null;
 
   return (
     <div className={`flex min-h-screen flex-col gap-2.5 p-2.5 ${glass ? "ui-glass" : "bg-white dark:bg-neutral-950"}`}>
-      <div className="flex items-center gap-3 rounded-sm border border-neutral-400 px-3 py-2.5 dark:border-neutral-600">
-        <div className="relative shrink-0">
-          <PomodoroDonut progress={elapsedFraction} color={color} size={80} strokeWidth={10} />
-          <span className="absolute inset-0 flex items-center justify-center text-lg font-bold tabular-nums text-neutral-900 dark:text-white">
-            {mm}:{ss}
-          </span>
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{roomName}</p>
-          <p className="text-sm font-semibold" style={{ color: phase === "idle" || !running ? "#8a8a8a" : color }}>
-            {status}
-          </p>
-          <div className="mt-1.5 flex gap-1.5">
-            {!running ? (
-              <button
-                type="button"
-                onClick={start}
-                aria-label={started ? tTimer("resume") : tTimer("start")}
-                title={started ? tTimer("resume") : tTimer("start")}
-                className="flex h-8 w-9 items-center justify-center rounded-md bg-neutral-900 text-sm text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
-              >
-                ▶
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={pause}
-                aria-label={tTimer("pause")}
-                title={tTimer("pause")}
-                className="flex h-8 w-9 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
-              >
-                ❚❚
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={reset}
-              aria-label={tTimer("reset")}
-              title={tTimer("reset")}
-              className="flex h-8 w-9 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
-            >
-              ↺
-            </button>
-          </div>
-        </div>
+      {/* 창이 좁으면 두 카드가 위아래로 쌓인다. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(148px,1fr))] gap-2">
+        <PipTimer roomName={roomName} timer={timer} />
+        <PipChars chars={chars} />
       </div>
 
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-neutral-900 dark:text-white">{t("online", { count: online.length })}</span>
-        {offlineCount > 0 && <span className="text-neutral-400">{t("offline", { count: offlineCount })}</span>}
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-neutral-900 dark:text-white">{t("online", { count: connected.length })}</span>
+        <button
+          type="button"
+          aria-pressed={isSharing}
+          onClick={async () => {
+            setShareBlocked(false);
+            if ((await onToggleShare(win)) === "blocked") setShareBlocked(true);
+          }}
+          className={`rounded-full border border-neutral-200 px-3 py-1 text-[11px] font-medium transition hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800 ${
+            isSharing ? "text-[#c17b7b]" : "text-neutral-600 dark:text-neutral-300"
+          }`}
+        >
+          {isSharing ? "●" : "📷"} {isSharing ? t("shareStop") : t("shareStart")}
+        </button>
       </div>
+      {shareBlocked && <p className="text-[11px] text-red-500">{t("shareBlocked")}</p>}
 
       {/* 창을 넓히면 한 줄에 더 많이 들어간다. */}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-1.5">
-        {online.map((p) => {
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-1.5">
+        {shown.map((p) => {
           const bg = workStatusBg(p.workStatus);
           const src = characterSrc(p.characterId);
-          const chars = p.recordsVisible
+          const frame = frameOf(p.id);
+          const bubble = hiddenIds.includes(p.id) ? undefined : bubbles[p.id];
+          const bubbleColor = bubble ? chatBubbleClass(bubble.color, Boolean(p.isSelf)) : "";
+          const count = p.recordsVisible
             ? `${p.accumulatedChars.toLocaleString()}${p.position === "webtoon" ? tCommon("cutUnit") : tCommon("charUnit")}`
             : tCommon("recordsPrivate");
+          const picture = (
+            <span
+              className={`relative block aspect-[4/3] w-full overflow-hidden rounded-md ${frame ? "bg-neutral-800" : "bg-neutral-50"}`}
+            >
+              {frame ? (
+                // 방 화면과 같은 저해상도 모자이크 화면.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={frame} alt="" className="h-full w-full object-contain" style={{ imageRendering: "pixelated" }} />
+              ) : (
+                src && <Image src={src} alt="" fill sizes="160px" loading="eager" className="object-cover" />
+              )}
+              <span className="absolute left-0.5 top-0.5 rounded-full bg-white/90 p-px">
+                <PomodoroDonut progress={p.elapsedFraction} color={PHASE_COLOR[p.phase]} size={20} strokeWidth={4} />
+              </span>
+              {p.isOwner && <span className="absolute right-1 top-0.5 text-[11px] text-[#F2B705]">♛</span>}
+              {p.isSelf && <span className="absolute bottom-0.5 right-1 text-[11px] text-neutral-500">✎</span>}
+            </span>
+          );
           return (
             <div
               key={p.id}
@@ -201,28 +410,65 @@ function PipContent({
               data-self={p.isSelf ? "" : undefined}
               data-tint={bg ? "" : undefined}
               style={bg ? ({ backgroundColor: bg, "--tint": bg } as React.CSSProperties) : undefined}
-              className={`flex min-w-0 flex-col gap-1 rounded-sm border p-1.5 ${
+              className={`relative flex min-w-0 flex-col gap-1 rounded-sm border p-1.5 ${
                 p.isSelf ? "border-neutral-900 dark:border-white" : "border-neutral-200 dark:border-neutral-700"
               } ${bg ? "" : "bg-white dark:bg-neutral-900"}`}
             >
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-neutral-50">
-                {src && <Image src={src} alt="" fill sizes="120px" loading="eager" className="object-cover" />}
-                <div className="absolute left-0.5 top-0.5 rounded-full bg-white/90 p-px">
-                  <PomodoroDonut progress={p.elapsedFraction} color={PHASE_COLOR[p.phase]} size={20} strokeWidth={4} />
-                </div>
-                {p.isOwner && <span className="absolute right-1 top-0.5 text-[11px] text-[#F2B705]">♛</span>}
-              </div>
+              {p.isSelf ? (
+                <WorkStatusPicker
+                  current={p.workStatus}
+                  onChange={onChangeWorkStatus}
+                  position={chars.position}
+                  trigger={picture}
+                  triggerLabel={t("changeStatus")}
+                />
+              ) : frame ? (
+                <button type="button" onClick={() => setZoomId(p.id)} aria-label={t("viewScreen")} title={t("viewScreen")}>
+                  {picture}
+                </button>
+              ) : (
+                picture
+              )}
               <p className={`truncate text-[11px] font-medium ${bg ? "text-neutral-900" : "text-neutral-900 dark:text-white"}`}>
                 {p.name}
                 {p.isSelf ? ` (${tCommon("self")})` : ""}
               </p>
               <p className={`truncate text-[10px] ${bg ? "text-neutral-600" : "text-neutral-500 dark:text-neutral-400"}`}>
-                {[p.workStatus, chars].filter(Boolean).join(" · ")}
+                {[p.workStatus, count].filter(Boolean).join(" · ")}
               </p>
+              {bubble && (
+                <span className="pointer-events-none absolute inset-x-0.5 top-0.5 z-[5] flex flex-col items-center">
+                  <span
+                    data-pip-bubble=""
+                    className={`max-w-full rounded-lg px-2 py-1 text-[11px] leading-snug shadow-md ring-1 ring-black/10 ${bubbleColor}`}
+                  >
+                    {/* 줄 제한은 안쪽에 건다 — 여백이 있는 상자에 걸면 넷째 줄이 여백으로 비친다. */}
+                    <span className="line-clamp-3 break-words">
+                      {bubble.whisper ? "🤫 " : ""}
+                      {bubble.text ?? t("photo")}
+                    </span>
+                  </span>
+                  <span className={`-mt-1 h-2 w-2 rotate-45 ${bubbleColor}`} />
+                </span>
+              )}
             </div>
           );
         })}
       </div>
+
+      {zoomed && zoomFrame && (
+        <button
+          type="button"
+          onClick={() => setZoomId(null)}
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-black/90 p-2"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={zoomFrame} alt="" className="min-h-0 w-full flex-1 object-contain" style={{ imageRendering: "pixelated" }} />
+          <span className="text-xs text-white">
+            {zoomed.name} · ✕ {t("closeScreen")}
+          </span>
+        </button>
+      )}
     </div>
   );
 }
