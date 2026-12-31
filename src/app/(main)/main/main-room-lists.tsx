@@ -375,10 +375,11 @@ export function MainRoomLists({
               }`}
             />
           </div>
-          <div className="flex gap-1">
+          <div data-liquid-slider="" className="flex gap-1">
             {SORT_OPTIONS.map((opt) => (
               <button
                 key={opt.key}
+                data-on={sortMode === opt.key || undefined}
                 onClick={() => handleSortClick(opt.key)}
                 className={`rounded-md px-2 py-1 text-[12px] font-medium transition ${
                   sortMode === opt.key

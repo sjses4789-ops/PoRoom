@@ -49,6 +49,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-pressed={dark}
+      data-liquid-slider=""
       aria-label={dark ? t("themeDark") : t("themeLight")}
       // 크기는 로고 아래 BETA 배지에 맞춘다(높이 14px). 작아서 누르기 어렵지 않게 after로 누르는 범위만 넓힌다.
       // 기본(라이트) 테마: 트랙 전체(달 아이콘 쪽·해 쪽 모두)가 검정.
@@ -56,6 +57,7 @@ export function ThemeToggle() {
       className="relative flex h-3.5 w-9 shrink-0 items-center rounded-full border border-neutral-300 bg-black p-px transition after:absolute after:-inset-x-1 after:-inset-y-2 dark:border-neutral-600 dark:bg-white"
     >
       <span
+        data-liquid-thumb=""
         // 기본 테마의 동그라미(해)는 검정이 아니어야 하므로 흰색으로,
         // 다크 테마의 동그라미는 회색 채움 안에 검정 달 아이콘을 담는다.
         className={`flex h-2.5 w-2.5 items-center justify-center rounded-full text-[7px] leading-none shadow transition-transform duration-200 ${

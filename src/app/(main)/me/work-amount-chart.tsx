@@ -54,7 +54,7 @@ export function WorkAmountChart({
   };
 
   const periodSelector = (
-    <div className="flex items-center gap-1">
+    <div data-liquid-slider="" className="flex items-center gap-1">
       {(
         [
           { key: "day" as const, label: t("periodDay") },
@@ -64,6 +64,7 @@ export function WorkAmountChart({
       ).map((p) => (
         <button
           key={p.key}
+          data-on={period === p.key || undefined}
           onClick={() => setPeriod(p.key)}
           className={`rounded-md px-2.5 py-1.5 text-[12px] font-medium transition ${
             period === p.key

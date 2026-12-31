@@ -36,12 +36,13 @@ export function UiStyleSetting({ initialStyle }: { initialStyle: UiStyle }) {
         <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">{t("title")}</h3>
         <p className="text-xs text-neutral-500">{failed ? t("error") : t("hint")}</p>
       </div>
-      <div className="flex gap-2">
+      <div data-liquid-slider="" className="flex gap-2">
         {(["default", "glass"] as const).map((value) => (
           <button
             key={value}
             type="button"
             aria-pressed={style === value}
+            data-on={style === value || undefined}
             disabled={busy}
             onClick={() => choose(value)}
             className={`rounded-md border px-3 py-1.5 text-xs font-medium transition disabled:opacity-60 ${

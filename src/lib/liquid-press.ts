@@ -17,8 +17,8 @@
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-type Spring = { x: number; v: number };
-type SpringSpec = { omega: number; zeta: number };
+export type Spring = { x: number; v: number };
+export type SpringSpec = { omega: number; zeta: number };
 
 const PRESS: SpringSpec = { omega: 16, zeta: 0.6 };
 const WOBBLE_X: SpringSpec = { omega: 17, zeta: 0.42 };
@@ -33,7 +33,7 @@ const MAX_GROW_PX = 6;
 const KEY_PULSE_MS = 160;
 
 /** 감쇠 스프링 한 걸음. 아직 움직이면 true. */
-function step(s: Spring, target: number, { omega, zeta }: SpringSpec, dt: number): boolean {
+export function step(s: Spring, target: number, { omega, zeta }: SpringSpec, dt: number): boolean {
   const d = s.x - target;
   if (zeta > 0.9995) {
     const b = s.v + omega * d;

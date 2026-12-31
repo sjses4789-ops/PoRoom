@@ -49,12 +49,13 @@ export function TypingRanking({
         </span>
         <div className="flex items-center gap-2">
           {/* 월별(이번 달) / 총합(전체 기간) */}
-          <div role="tablist" className="flex overflow-hidden rounded-full border border-neutral-300 text-[11px] font-medium dark:border-neutral-600">
+          <div role="tablist" data-liquid-slider="" className="flex overflow-hidden rounded-full border border-neutral-300 text-[11px] font-medium dark:border-neutral-600">
             {(["month", "total"] as const).map((p) => (
               <button
                 key={p}
                 type="button"
                 role="tab"
+                data-on={period === p || undefined}
                 aria-selected={period === p}
                 onClick={() => {
                   setPeriod(p);

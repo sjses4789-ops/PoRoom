@@ -19,11 +19,13 @@ export function PositionToggle({
       type="button"
       onClick={() => onChange(isWebtoon ? "novelist" : "webtoon")}
       aria-pressed={isWebtoon}
+      data-liquid-slider=""
       aria-label={t("aria")}
       title={t("aria")}
       className="relative flex h-6 w-[92px] shrink-0 items-center rounded-full border border-neutral-300 bg-neutral-100 p-0.5 text-[10px] font-medium transition dark:border-neutral-600 dark:bg-neutral-800"
     >
       <span
+        data-liquid-thumb=""
         className={`absolute top-0.5 h-5 w-[44px] rounded-full bg-white shadow transition-transform duration-200 dark:bg-neutral-950 ${
           isWebtoon ? "translate-x-[44px]" : "translate-x-0"
         }`}

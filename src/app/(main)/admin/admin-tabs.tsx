@@ -11,7 +11,7 @@ export function AdminTabs({ tabs }: { tabs: AdminTab[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="tablist" className="flex gap-1 border-b border-neutral-200 dark:border-neutral-700">
+      <div role="tablist" data-liquid-slider="" className="flex gap-1 border-b border-neutral-200 dark:border-neutral-700">
         {tabs.map((tab) => {
           const selected = tab.key === active;
           return (
@@ -19,6 +19,7 @@ export function AdminTabs({ tabs }: { tabs: AdminTab[] }) {
               key={tab.key}
               type="button"
               role="tab"
+              data-on={selected || undefined}
               id={`admin-tab-${tab.key}`}
               aria-selected={selected}
               aria-controls={`admin-panel-${tab.key}`}

@@ -128,7 +128,7 @@ export function PomodoroStatsPanel({
   const minuteYFor = (v: number) => CHART_HEIGHT - (v / maxMinutes) * (CHART_HEIGHT - 8) - 4;
 
   const periodSelector = (
-    <div className="flex items-center gap-1">
+    <div data-liquid-slider="" className="flex items-center gap-1">
       {(
         [
           { key: "day" as const, label: t("byDay") },
@@ -137,6 +137,7 @@ export function PomodoroStatsPanel({
       ).map((p) => (
         <button
           key={p.key}
+          data-on={period === p.key || undefined}
           onClick={() => setPeriod(p.key)}
           className={`rounded-md px-2.5 py-1.5 text-[12px] font-medium transition ${
             period === p.key

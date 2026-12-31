@@ -199,3 +199,59 @@ a {
     opacity: 1;
   }
 }
+
+/* ── 전환 버튼의 유리 렌즈(src/lib/liquid-slider.ts) ── */
+/* 선택 표시가 옮겨 갈 때 진짜 배경이 서서히 바뀌면 복사본과 겹쳐 보인다. */
+[data-liquid-slider] > * {
+  transition-property: color, opacity !important;
+}
+[data-liquid-thumb] {
+  transition: none !important;
+}
+[data-liquid-hidden] {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+[data-liquid-thumb][data-liquid-hidden] {
+  visibility: hidden;
+}
+.liquid-thumb {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.liquid-thumb > span {
+  position: absolute;
+  inset: 0;
+}
+.liquid-thumb-fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  line-height: 1;
+}
+.liquid-thumb-glass {
+  border: 1px solid rgb(255 255 255 / 0.9);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.06) 55%, rgb(255 255 255 / 0.3));
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.2),
+    0 6px 16px rgb(0 0 0 / 0.22),
+    inset 0 1px 2px rgb(255 255 255 / 0.95),
+    inset 0 -2px 6px rgb(120 120 150 / 0.22);
+  -webkit-backdrop-filter: saturate(1.7) brightness(1.05);
+  backdrop-filter: saturate(1.7) brightness(1.05);
+}
+.dark .liquid-thumb-glass {
+  border-color: rgb(255 255 255 / 0.45);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0.14));
+  box-shadow:
+    0 6px 16px rgb(0 0 0 / 0.55),
+    inset 0 1px 2px rgb(255 255 255 / 0.5),
+    inset 0 -2px 6px rgb(255 255 255 / 0.12);
+}

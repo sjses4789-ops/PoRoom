@@ -448,10 +448,11 @@ export function FeedView({
     <>
     {celebrationToast}
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[120px_1fr]">
-      <div className="flex flex-row flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:border-r lg:border-neutral-100 lg:pr-4 dark:lg:border-neutral-800">
+      <div data-liquid-slider="" className="flex flex-row flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:border-r lg:border-neutral-100 lg:pr-4 dark:lg:border-neutral-800">
         {CATEGORIES.map((c) => (
           <button
             key={c}
+            data-on={category === c || undefined}
             onClick={() => setCategory(c)}
             className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-left text-sm font-medium transition lg:rounded-md ${
               category === c

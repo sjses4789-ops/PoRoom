@@ -134,10 +134,11 @@ export function GoalPanel({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex gap-1">
+        <div data-liquid-slider="" className="flex gap-1">
           {PERIODS.map((p) => (
             <button
               key={p.key}
+              data-on={period === p.key || undefined}
               onClick={() => setPeriod(p.key)}
               className={`rounded-md px-2.5 py-1.5 text-[12px] font-medium transition ${
                 period === p.key

@@ -163,10 +163,11 @@ export default function RankingTabs({
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 border-b border-neutral-100">
+        <div data-liquid-slider="" className="flex gap-1 border-b border-neutral-100">
           {SCOPES.map((s) => (
             <button
               key={s.key}
+              data-on={scope === s.key || undefined}
               onClick={() => {
                 setScope(s.key);
                 setExpanded(false);
@@ -209,10 +210,11 @@ export default function RankingTabs({
             {">"}
           </button>
         </div>
-        <div className="flex gap-1">
+        <div data-liquid-slider="" className="flex gap-1">
           {PERIODS.map((p) => (
             <button
               key={p.key}
+              data-on={period === p.key || undefined}
               onClick={() => {
                 setPeriod(p.key);
                 setExpanded(false);

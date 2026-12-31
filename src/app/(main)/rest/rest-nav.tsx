@@ -51,10 +51,11 @@ export function RestNav({
 
   return (
     <div className="grid grid-cols-1 gap-4 overflow-hidden rounded-sm border border-neutral-400 p-4 lg:grid-cols-[140px_1fr] dark:border-neutral-600">
-      <div className="flex flex-row flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:border-r lg:border-neutral-100 lg:pr-4 dark:lg:border-neutral-800">
+      <div data-liquid-slider="" className="flex flex-row flex-wrap gap-1.5 lg:flex-col lg:flex-nowrap lg:border-r lg:border-neutral-100 lg:pr-4 dark:lg:border-neutral-800">
         {GAME_VIEWS.map((v) => (
           <button
             key={v}
+            data-on={view === v || undefined}
             onClick={() => setView(v)}
             className={`shrink-0 rounded-sm px-3 py-1.5 text-left text-sm font-medium transition ${
               view === v
@@ -68,6 +69,7 @@ export function RestNav({
         {BOARD_CATEGORIES.map((c) => (
           <button
             key={c}
+            data-on={view === c || undefined}
             onClick={() => setView(c)}
             className={`shrink-0 rounded-sm px-3 py-1.5 text-left text-sm font-medium transition ${
               view === c
