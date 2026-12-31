@@ -54,6 +54,35 @@ export function startLiquidSlider(): () => void {
     return { left: g.left, top: g.top, x: r.left + r.width / 2 - g.left, y: r.top + r.height / 2 - g.top, w: r.width, h: r.height };
   };
 
+  /**
+   * 배경이 채워진 선택 표시는 글자를 덮으므로 복사본에도 글자를 같은 자리에 넣는다(안 넣으면 도착 직후 빈 칸으로 보인다).
+   * 밑줄처럼 비쳐 보이는 표시는 진짜 글자가 그대로 보이므로 넣지 않는다.
+   */
+  const copyLabel = (fill: HTMLSpanElement, style: CSSStyleDeclaration, thumb: HTMLElement) => {
+    // 스위치 손잡이(data-liquid-thumb)는 안에 든 아이콘을 그대로 옮긴다.
+    if (thumb.hasAttribute("data-liquid-thumb")) {
+      fill.innerHTML = thumb.innerHTML;
+      return;
+    }
+    const filled = style.backgroundColor !== "rgba(0, 0, 0, 0)" || style.backgroundImage !== "none";
+    if (!filled) {
+      fill.innerHTML = "";
+      return;
+    }
+    const flex = style.display.includes("flex");
+    // 일반 버튼 글자는 한 덩어리로 감싸야 띄어쓰기가 유지된다.
+    fill.innerHTML = flex ? thumb.innerHTML : `<span>${thumb.innerHTML}</span>`;
+    const to = fill.style;
+    to.fontFamily = style.fontFamily;
+    to.fontWeight = style.fontWeight;
+    to.letterSpacing = style.letterSpacing;
+    to.lineHeight = style.lineHeight;
+    to.whiteSpace = "nowrap";
+    to.padding = style.padding;
+    to.gap = flex ? style.gap : "normal";
+    to.justifyContent = flex ? style.justifyContent : style.textAlign === "center" ? "center" : "flex-start";
+  };
+
   /** 진짜 손잡이의 생김새를 복사본에 옮긴다. */
   const copyLook = (slide: Slide, thumb: HTMLElement) => {
     thumb.removeAttribute("data-liquid-hidden");
@@ -71,7 +100,7 @@ export function startLiquidSlider(): () => void {
     slide.fill.style.borderRadius = radius;
     // 밑줄 탭처럼 모서리가 없는 표시는 유리만 알약 모양으로.
     slide.glass.style.borderRadius = parseFloat(radius) > 0 ? radius : "999px";
-    slide.fill.innerHTML = thumb.hasAttribute("data-liquid-thumb") ? thumb.innerHTML : "";
+    copyLabel(slide.fill, style, thumb);
     thumb.setAttribute("data-liquid-hidden", "");
     slide.thumb = thumb;
     slide.look = thumb.className;

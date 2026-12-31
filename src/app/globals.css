@@ -205,6 +205,10 @@ a {
 [data-liquid-slider] > * {
   transition-property: color, opacity !important;
 }
+/* 복사본이 선택된 칸의 글자색을 옮겨 가므로, 색이 서서히 바뀌는 중간값이 아니어야 한다. */
+[data-liquid-slider] > [data-on] {
+  transition-property: opacity !important;
+}
 [data-liquid-thumb] {
   transition: none !important;
 }
