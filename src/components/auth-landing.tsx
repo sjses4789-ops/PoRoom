@@ -12,7 +12,7 @@ export function AuthLanding({ banned = false, underage = false }: { banned?: boo
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-white">
       <div className="flex flex-col items-center gap-3">
         <Image
-          src="/poroom-logo.png"
+          src="/poroom-logo-clear.png"
           alt="PoRoom"
           width={1254}
           height={485}

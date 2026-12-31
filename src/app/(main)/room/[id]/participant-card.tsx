@@ -105,7 +105,9 @@ export function ParticipantCard({
       className={`flex flex-col gap-2 overflow-hidden rounded-sm border p-3 ${
         data.isSelf ? "border-neutral-900 dark:border-white" : "border-neutral-200 dark:border-neutral-700"
       } ${cardBg ? "" : "bg-white dark:bg-neutral-900"}`}
-      style={cardBg ? { backgroundColor: cardBg } : undefined}
+      // 리퀴드 글래스 스타일이 상태 색을 반투명하게 섞어 쓸 수 있게 색을 함께 알려 준다.
+      data-tint={cardBg ? "" : undefined}
+      style={cardBg ? ({ backgroundColor: cardBg, "--tint": cardBg } as React.CSSProperties) : undefined}
     >
       {/* grayscale은 사진(아바타)에만 걸어야 한다 — 이 박스 전체에
           걸면 방장/부방장 왕관 배지까지 회색으로 바래서, 비접속

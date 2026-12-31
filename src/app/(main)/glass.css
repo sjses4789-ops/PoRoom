@@ -1,0 +1,301 @@
+/* 리퀴드 글래스 화면 스타일 — 개인 페이지에서 고른 회원에게만 적용된다.
+   전부 `.ui-glass` 아래로 제한해서 기본 디자인에는 영향이 없다.
+
+   주의: 상자 자체에는 backdrop-filter/transform/filter를 주지 말 것. 그 상자 안의
+   `fixed` 팝업이 상자 안에 갇힌다. 흐림이 필요한 상단 메뉴는 ::before 층에 준다. */
+
+.ui-glass {
+  --pane: rgb(255 255 255 / 0.55);
+  --tile: rgb(255 255 255 / 0.62);
+  --popup: rgb(255 255 255 / 0.95);
+  --line: rgb(255 255 255 / 0.75);
+  --hair: rgb(80 60 80 / 0.1);
+  --shade: rgb(76 52 74 / 0.12);
+  --hi: rgb(255 255 255 / 0.95);
+  --solid: rgb(28 26 32 / 0.84);
+  --shine: rgb(255 255 255 / 0.45);
+}
+.dark .ui-glass {
+  --pane: rgb(46 43 54 / 0.62);
+  --tile: rgb(255 255 255 / 0.08);
+  --popup: rgb(36 33 43 / 0.96);
+  --line: rgb(255 255 255 / 0.1);
+  --hair: rgb(255 255 255 / 0.08);
+  --shade: rgb(0 0 0 / 0.4);
+  --hi: rgb(255 255 255 / 0.18);
+  --solid: rgb(245 243 248 / 0.9);
+  --shine: rgb(255 255 255 / 0.08);
+}
+
+/* 배경: 담백 */
+.ui-glass.ui-glass {
+  background:
+    radial-gradient(34vmax 30vmax at 16% 18%, rgb(214 206 214 / 0.5), transparent 70%) fixed,
+    radial-gradient(38vmax 34vmax at 86% 14%, rgb(226 214 206 / 0.45), transparent 70%) fixed,
+    radial-gradient(40vmax 36vmax at 72% 84%, rgb(202 208 222 / 0.45), transparent 70%) fixed,
+    radial-gradient(34vmax 34vmax at 14% 82%, rgb(222 212 218 / 0.4), transparent 70%) fixed,
+    #f7f5f6;
+}
+.dark .ui-glass.ui-glass {
+  background:
+    radial-gradient(34vmax 30vmax at 16% 18%, rgb(92 82 96 / 0.35), transparent 70%) fixed,
+    radial-gradient(38vmax 34vmax at 86% 14%, rgb(96 84 76 / 0.3), transparent 70%) fixed,
+    radial-gradient(40vmax 36vmax at 72% 84%, rgb(70 76 96 / 0.35), transparent 70%) fixed,
+    radial-gradient(34vmax 34vmax at 14% 82%, rgb(88 78 86 / 0.3), transparent 70%) fixed,
+    #121115;
+}
+.ui-glass main[class~="bg-white"],
+.ui-glass section[class~="bg-neutral-50"] {
+  background-color: transparent;
+}
+.ui-glass section[class~="border-t"],
+.ui-glass footer {
+  border-color: transparent;
+}
+
+/* ---- 유리판 ---- */
+.ui-glass section[class~="rounded-lg"],
+.ui-glass div[class~="rounded-lg"][class~="overflow-hidden"],
+.ui-glass div[class~="rounded-lg"][class~="border"],
+.ui-glass div[class~="rounded-xl"][class~="border"],
+.ui-glass div[class~="rounded-sm"][class~="border"],
+.ui-glass a[class~="rounded-lg"][class~="border"],
+.ui-glass div[class~="rounded-md"][class~="border-neutral-400"],
+.ui-glass li[class~="border"] {
+  border-color: transparent;
+  border-radius: 24px;
+  background-color: var(--pane);
+  /* 포인터를 따라다니는 가장자리 빛 */
+  background-image: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), var(--shine), transparent 62%);
+  box-shadow:
+    0 0 0 0.5px var(--hair),
+    0 10px 30px var(--shade),
+    inset 0 1px 1px var(--hi),
+    inset 0 -1px 1px var(--line),
+    inset 0 0 22px rgb(255 255 255 / 0.1);
+}
+.ui-glass li[class~="rounded-sm"][class~="border"],
+.ui-glass li[class~="rounded-md"][class~="border"] {
+  border-radius: 18px;
+}
+.ui-glass div[class~="rounded-md"][class~="border-neutral-400"] {
+  overflow: hidden;
+}
+.ui-glass div[class*="divide-neutral-400"] > *,
+.ui-glass div[class~="divide-y"] > *,
+.ui-glass [class~="border-b"][class~="border-neutral-100"],
+.ui-glass [class~="border-t"][class~="border-neutral-100"] {
+  border-color: rgb(120 100 120 / 0.14);
+}
+
+/* ---- 상단 메뉴: 화면 위에 떠 있는 유리 막대 ---- */
+.ui-glass header {
+  position: sticky;
+  top: 10px;
+  z-index: 5;
+  margin: 10px 14px 0;
+  border: 0;
+  border-radius: 26px;
+}
+.ui-glass header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: var(--pane);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 0 0 0.5px var(--hair), 0 10px 30px var(--shade), inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
+}
+/* 우편함·알림 창이 열려 있는 동안에는 메뉴를 맨 위로 */
+.ui-glass header:has([class~="fixed"]) {
+  z-index: 90;
+}
+/* 휴대폰은 상단 메뉴가 높아서 따라다니지 않게 한다 */
+@media (max-width: 767px) {
+  .ui-glass header {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* ---- 색이 있는 상자: 원래 색을 머금은 유리 ---- */
+.ui-glass section[class*="bg-[#faf3f3]"] { background-color: rgb(236 190 190 / 0.34); }
+.ui-glass section[class*="bg-[#f2f3f9]"] { background-color: rgb(182 192 232 / 0.34); }
+.dark .ui-glass section[class*="bg-[#faf3f3]"] { background-color: rgb(120 60 66 / 0.34); }
+.dark .ui-glass section[class*="bg-[#f2f3f9]"] { background-color: rgb(62 74 128 / 0.34); }
+
+.ui-glass div[class~="overflow-hidden"][class~="bg-cyan-50"] { background-color: rgb(165 236 250 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-lime-50"] { background-color: rgb(214 245 160 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-yellow-50"] { background-color: rgb(253 236 150 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-green-50"] { background-color: rgb(175 240 195 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-violet-50"] { background-color: rgb(216 196 253 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-rose-50"] { background-color: rgb(252 196 208 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-amber-50"] { background-color: rgb(253 214 165 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-blue-50"] { background-color: rgb(182 208 254 / 0.36); }
+.ui-glass div[class~="overflow-hidden"][class~="bg-neutral-100"] { background-color: rgb(225 222 228 / 0.42); }
+.dark .ui-glass div[class~="rounded-lg"][class~="overflow-hidden"] { filter: none; }
+.dark .ui-glass div[class~="overflow-hidden"][class~="bg-cyan-50"] { background-color: rgb(22 94 117 / 0.34); }
+.dark .ui-glass div[class~="overflow-hidden"][class~="bg-lime-50"] { background-color: rgb(63 98 18 / 0.34); }
+.dark .ui-glass div[class~="overflow-hidden"][class~="bg-yellow-50"] { background-color: rgb(133 100 14 / 0.34); }
+.dark .ui-glass div[class~="overflow-hidden"][class~="bg-green-50"] { background-color: rgb(22 101 52 / 0.34); }
+.dark .ui-glass div[class~="overflow-hidden"][class~="bg-violet-50"] { background-color: rgb(91 33 182 / 0.26); }
+.dark .ui-glass div[class~="overflow-hidden"][class~="bg-rose-50"] { background-color: rgb(159 18 57 / 0.26); }
+.dark .ui-glass div[class~="overflow-hidden"][class~="bg-amber-50"] { background-color: rgb(146 64 14 / 0.26); }
+
+.ui-glass a[class~="border"][class*="bg-[#faf0f0]"] { background-color: rgb(240 190 190 / 0.36); }
+.ui-glass a[class~="border"][class*="bg-[#eaf3fb]"] { background-color: rgb(178 214 248 / 0.36); }
+.ui-glass a[class~="border"][class*="bg-[#f2effa]"] { background-color: rgb(206 190 250 / 0.36); }
+.dark .ui-glass a[class~="border"][class*="bg-[#faf0f0]"] { background-color: rgb(120 56 62 / 0.34); }
+.dark .ui-glass a[class~="border"][class*="bg-[#eaf3fb]"] { background-color: rgb(40 82 128 / 0.34); }
+.dark .ui-glass a[class~="border"][class*="bg-[#f2effa]"] { background-color: rgb(82 60 140 / 0.34); }
+
+.ui-glass div[class~="border-amber-300"] {
+  border-color: rgb(245 190 80 / 0.55);
+  border-radius: 18px;
+  background-color: rgb(253 230 150 / 0.45);
+}
+
+/* ---- 작은 조각: 빛과 테두리만 ---- */
+.ui-glass div[class~="bg-neutral-50"],
+.ui-glass input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+.ui-glass select,
+.ui-glass textarea,
+.ui-glass button[class~="rounded-full"][class~="border"]:not([class*="w-12"], [class*="w-[92px]"], [class~="bg-neutral-900"]),
+.ui-glass span[class~="rounded-full"][class~="border"],
+.ui-glass span[class~="rounded-md"][class~="border"],
+.ui-glass div[class~="rounded-md"][class~="border"]:not([class~="border-neutral-400"], [class~="border-amber-300"]),
+.ui-glass button[class~="rounded-md"][class~="border"]:not([class~="bg-neutral-900"]),
+.ui-glass a[class~="rounded-md"][class~="border"],
+.ui-glass button[class~="text-neutral-600"][class~="rounded-md"]:not([class~="bg-neutral-900"]) {
+  border-color: transparent;
+  background-color: var(--tile);
+  box-shadow:
+    0 0 0 0.5px var(--hair),
+    0 2px 8px rgb(76 52 74 / 0.08),
+    inset 0 1px 1px var(--hi),
+    inset 0 -1px 1px var(--line);
+}
+/* 낮은 칸은 알약 모양이 되고, 큰 칸은 둥근 모서리가 되는 반경 */
+.ui-glass input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+.ui-glass select,
+.ui-glass textarea,
+.ui-glass div[class~="bg-neutral-50"],
+.ui-glass div[class~="rounded-md"][class~="border"]:not([class~="border-neutral-400"]),
+.ui-glass span[class~="rounded-md"],
+.ui-glass span[class~="rounded"][class~="border"],
+.ui-glass button[class~="rounded-md"],
+.ui-glass button[class~="rounded-sm"],
+.ui-glass a[class~="rounded-md"] {
+  border-radius: 18px;
+}
+.ui-glass span[class~="aspect-square"] {
+  border-radius: 9999px;
+}
+.ui-glass span[class~="aspect-square"][class~="bg-neutral-100"],
+.ui-glass span[class~="rounded-full"][class~="bg-neutral-100"] {
+  background-color: var(--tile);
+  box-shadow: inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
+}
+
+/* 선택된 항목·주요 버튼: 진한 유리 */
+.ui-glass a[class~="bg-neutral-900"],
+.ui-glass button[class~="bg-neutral-900"],
+.ui-glass span[class~="bg-neutral-900"][class~="rounded-md"] {
+  background-color: var(--solid);
+  box-shadow:
+    0 6px 16px var(--shade),
+    inset 0 1px 1px rgb(255 255 255 / 0.45),
+    inset 0 -1px 1px rgb(255 255 255 / 0.18);
+}
+/* 다크 모드에서 글자색이 바뀌지 않는 버튼·링크는 밝은 유리를 쓰면 안 읽힌다 */
+.dark .ui-glass [class~="bg-neutral-900"]:not([class*="dark:bg-"]) { background-color: rgb(255 255 255 / 0.2); }
+.dark .ui-glass a[class~="bg-stone-100"] { color: #eceaf0; }
+
+/* 색 있는 버튼: 그 색의 유리 */
+.ui-glass a[class*="bg-[#f1dcdc]"] { background-color: rgb(240 196 200 / 0.7); }
+.ui-glass button[class*="bg-[#a86363]"] { background-color: rgb(160 80 86 / 0.86); }
+.ui-glass button[class*="bg-[#5f6d97]"] { background-color: rgb(80 94 144 / 0.86); }
+
+/* ---- 밑줄 탭 → 유리 분할 버튼 ---- */
+.ui-glass div[class~="border-b"][class~="gap-1"]:not([class~="flex-wrap"]) {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--tile);
+  box-shadow: 0 4px 14px var(--shade), inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
+}
+.ui-glass div[class~="border-b"][class~="gap-1"]:not([class~="flex-wrap"]) > button {
+  margin: 0;
+  border: 0;
+  border-radius: 9999px;
+}
+.ui-glass div[class~="border-b"][class~="gap-1"]:not([class~="flex-wrap"]) > button[class~="border-neutral-900"] {
+  background-color: var(--pane);
+  box-shadow: 0 3px 10px var(--shade), inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
+}
+
+/* ---- 채팅 말풍선 ---- */
+.ui-glass span[class*="group/bubble"] { border-radius: 18px; }
+:root:not(.dark) .ui-glass span[class*="group/bubble"][class~="bg-neutral-100"] {
+  background-color: var(--tile);
+  box-shadow: 0 2px 8px rgb(76 52 74 / 0.08), inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
+}
+.ui-glass span[class*="group/bubble"][class~="bg-neutral-900"] { background-color: var(--solid); }
+
+/* ---- 참여자 카드: 작업 상태 색을 머금은 유리(라이트) ---- */
+:root:not(.dark) .ui-glass [data-tint] {
+  background-color: color-mix(in srgb, var(--tint) 62%, transparent) !important;
+}
+/* 캐릭터 그림의 흰 바탕은 비치게(화면 공유 중인 어두운 칸은 제외) */
+:root:not(.dark) .ui-glass div[class*="aspect-[4/3]"][class~="bg-neutral-50"] {
+  background-color: rgb(255 255 255 / 0.6);
+  border-radius: 18px;
+}
+:root:not(.dark) .ui-glass div[class*="aspect-[4/3]"][class~="bg-neutral-50"] img {
+  mix-blend-mode: multiply;
+}
+
+/* ---- 휴식: 화면 자판 ---- */
+.ui-glass div[class~="w-9"][class~="rounded-sm"][class~="border"] {
+  border-radius: 12px;
+  background-image: none;
+  background-color: var(--tile);
+  box-shadow: 0 3px 8px var(--shade), inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
+}
+.ui-glass div[class~="w-9"][class~="bg-neutral-900"] { background-color: var(--solid); }
+.ui-glass div[class~="w-56"][class~="rounded-sm"] { border-radius: 14px; }
+
+/* ---- 랭킹: 아래 고정 줄 ---- */
+.ui-glass div[class~="fixed"][class~="bottom-0"] {
+  left: 50%;
+  right: auto;
+  bottom: 12px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--popup);
+  box-shadow: 0 10px 30px var(--shade), inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
+}
+
+/* ---- 팝업 창: 글자가 잘 읽히도록 거의 불투명한 유리 (맨 뒤에 두어야 위 규칙을 이긴다) ---- */
+.ui-glass.ui-glass.ui-glass div[class~="fixed"][class~="bg-white"] {
+  border-color: transparent;
+  border-radius: 24px;
+  background-color: var(--popup);
+  background-image: none;
+  box-shadow: 0 0 0 0.5px var(--hair), 0 24px 60px rgb(20 10 20 / 0.28), inset 0 1px 1px var(--hi);
+}
+.ui-glass.ui-glass.ui-glass div[class~="fixed"][class~="bg-white"][class*="min-w-"] {
+  border-radius: 16px;
+}
+.dark .ui-glass.ui-glass.ui-glass div[class~="fixed"][class~="bg-white"] {
+  background-color: var(--popup);
+}

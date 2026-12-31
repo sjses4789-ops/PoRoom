@@ -1,4 +1,11 @@
 {
+  "uiStyle": {
+    "title": "界面风格",
+    "hint": "选择登录后的界面设计。首页始终使用默认风格。",
+    "default": "默认",
+    "glass": "液态玻璃",
+    "error": "保存失败，请稍后再试。"
+  },
   "page": {
     "title": "个人",
     "accountInfo": "账户信息",

@@ -1,4 +1,11 @@
 {
+  "uiStyle": {
+    "title": "Screen style",
+    "hint": "Choose how the app looks while signed in. The home page always uses the default.",
+    "default": "Default",
+    "glass": "Liquid Glass",
+    "error": "Couldn't save. Please try again in a moment."
+  },
   "page": {
     "title": "Profile",
     "accountInfo": "Account Info",

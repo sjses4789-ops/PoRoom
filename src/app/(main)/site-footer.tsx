@@ -9,7 +9,7 @@ export async function SiteFooter() {
       <div className="mx-auto flex max-w-5xl flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-neutral-500 dark:text-neutral-400">{t("tagline")}</p>
-          <div className="flex items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-500 dark:text-neutral-400">
             <span className="shrink-0 whitespace-nowrap text-xs text-neutral-400 dark:text-neutral-500">
               {t("writingAppHint")}
             </span>

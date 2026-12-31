@@ -18,6 +18,9 @@ import { PomodoroAwayKeeper } from "./pomodoro-away-keeper";
 import { SiteTimeTracker } from "./site-time-tracker";
 import { TimezoneSync } from "./timezone-sync";
 import { TierBadgeButton } from "./tier-badge-button";
+import { GlassLight } from "./glass-light";
+import { uiStyleOf } from "@/lib/ui-style";
+import "./glass.css";
 
 export default async function MainLayout({
   children,
@@ -37,6 +40,9 @@ export default async function MainLayout({
   if (!user && !ADSENSE_REVIEW_MODE && !GUEST_BROWSING) {
     redirect("/login");
   }
+
+  // 개인 페이지에서 리퀴드 글래스를 고른 회원만 적용한다(비로그인은 항상 기본).
+  const glass = uiStyleOf(user?.user_metadata) === "glass";
 
   // 모바일 앱(WebView)에서는 하단 탭 바가 네비게이션을 대신하므로 웹의 상단
   // 헤더와 푸터를 숨긴다.
@@ -75,7 +81,8 @@ export default async function MainLayout({
   return (
     <PomodoroProvider>
     <LoginGateProvider isGuest={!user}>
-    <div className="flex min-h-screen flex-col bg-white dark:bg-neutral-950">
+    <div className={`flex min-h-screen flex-col bg-white dark:bg-neutral-950 ${glass ? "ui-glass" : ""}`}>
+      {glass && <GlassLight />}
       {!inApp && (
       <header className="flex flex-col gap-3 border-b border-neutral-100 px-4 py-3 sm:px-6 md:flex-row md:items-center md:justify-between md:px-8 md:py-4 dark:border-neutral-800">
         <div className="flex items-center justify-between gap-4 md:justify-start md:gap-8">

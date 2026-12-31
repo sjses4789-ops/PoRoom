@@ -24,6 +24,8 @@ import { RankingStatusPanel } from "./ranking-status-panel";
 import { PomodoroStatsPanel } from "./pomodoro-stats-panel";
 import { TodoList, type Todo } from "@/components/todo-list";
 import { ImportBackupButton } from "./import-backup-button";
+import { UiStyleSetting } from "./ui-style-setting";
+import { uiStyleOf } from "@/lib/ui-style";
 import { ensureChallengeTodos, isTodoRowActive, type SystemChallengeKind } from "@/lib/system-challenges";
 import {
   computeWinLossByUser,
@@ -436,6 +438,7 @@ export default async function MePage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">{t("accountInfo")}</h2>
+        <UiStyleSetting initialStyle={uiStyleOf(user.user_metadata)} />
         <div className="grid grid-cols-1 divide-y divide-neutral-400 overflow-hidden rounded-md border border-neutral-400 dark:divide-neutral-600 dark:border-neutral-600 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="flex flex-col items-center justify-center gap-4 p-4 text-sm">
             <div className="flex flex-col items-center gap-2.5 text-center">
