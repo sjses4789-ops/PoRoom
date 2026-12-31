@@ -281,7 +281,7 @@ export default async function ChallengeDetailPage({
               started={Boolean(challenge.started_at)}
             />
           )}
-          {iAmParticipant && <LeaveChallengeButton challengeId={challenge.id} />}
+          {iAmParticipant && <LeaveChallengeButton challengeId={challenge.id} system={isSystemKind} />}
         </div>
       </div>
 

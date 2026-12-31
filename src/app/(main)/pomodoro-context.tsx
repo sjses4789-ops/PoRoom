@@ -35,6 +35,8 @@ type PomodoroContextValue = {
   /** 탭을 닫거나 방을 나가기 직전처럼, 다음 정기 반영을 기다릴 수 없을
    * 때 지금까지 쌓인 시간을 즉시 서버에 반영한다. */
   flushPending: () => void;
+  /** 진행 중이면 지금 시각까지 바로 따라잡는다 — 뒤에 있는 탭은 타이머가 느려져서 작은 창(PiP)이 부른다. */
+  tickNow: () => void;
 };
 
 const PomodoroContext = createContext<PomodoroContextValue | null>(null);
@@ -535,6 +537,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     pause,
     reset,
     flushPending,
+    tickNow: () => {
+      if (running) catchUp();
+    },
   };
 
   return <PomodoroContext.Provider value={value}>{children}</PomodoroContext.Provider>;

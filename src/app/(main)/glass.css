@@ -285,6 +285,13 @@
   box-shadow: 0 10px 30px var(--shade), inset 0 1px 1px var(--hi), inset 0 -1px 1px var(--line);
 }
 
+/* 타이머 원의 바탕 고리가 흰 유리에 묻히지 않게 */
+:root:not(.dark) .ui-glass circle[class~="stroke-neutral-100"] { stroke: rgb(120 100 120 / 0.14); }
+
+/* ---- 작은 창(PiP)의 참여자 카드 ---- */
+.ui-glass.ui-glass div[data-pip-card] { border-radius: 16px; }
+.ui-glass.ui-glass div[data-pip-card][data-self] { box-shadow: 0 0 0 1.5px var(--solid); }
+
 /* ---- 팝업 창: 글자가 잘 읽히도록 거의 불투명한 유리 (맨 뒤에 두어야 위 규칙을 이긴다) ---- */
 .ui-glass.ui-glass.ui-glass div[class~="fixed"][class~="bg-white"] {
   border-color: transparent;

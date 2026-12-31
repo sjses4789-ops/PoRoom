@@ -10,7 +10,7 @@
     "openHeading": "可加入的公开对决",
     "openEmpty": "目前没有可加入的公开对决。",
     "openSystemHeading": "挑战列表",
-    "resetHint": "挑战房按韩国时间重置。",
+    "resetHint": "周期按韩国时间切换。参加一次后，取消之前会一直保持参与。",
     "adminEventLabel": "官方活动",
     "unknownUser": "未知用户",
     "endedDuelHeading": "已结束的对决",
@@ -80,7 +80,10 @@
   "leaveChallengeButton": {
     "giveUp": "放弃",
     "leaving": "正在放弃...",
-    "confirm": "确定要放弃吗？将从参与者名单中移除，之后想回来需要重新加入。"
+    "confirm": "确定要放弃吗？将从参与者名单中移除，之后想回来需要重新加入。",
+    "cancelSystem": "取消挑战",
+    "cancelingSystem": "正在取消...",
+    "confirmSystem": "要取消这个挑战吗？你将从参与者名单中移除，也不会再生成挑战待办。"
   },
   "posterViewButton": {
     "trigger": "查看征文详情",

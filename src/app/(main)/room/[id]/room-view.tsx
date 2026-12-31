@@ -17,6 +17,7 @@ import { NoteDialog } from "@/components/note-dialog";
 import { sendNote } from "@/lib/notes";
 import { ChatPanel, type ChatMessage, type LatestNotice } from "./chat-panel";
 import { PomodoroPanel } from "./pomodoro-panel";
+import { RoomPip } from "./room-pip";
 import { CharInput } from "./char-input";
 import { sumTotals, type DailyRecord } from "@/lib/records";
 import { recordChars, touchLastSeen, setWorkStatus, type RecordVisibility } from "@/lib/rooms";
@@ -383,6 +384,8 @@ export function RoomView({
   const visibleParticipants = participants.filter((p) => p.isSelf || !blockedIds.includes(p.id));
   const onlineCount = visibleParticipants.filter((p) => p.presence !== "offline").length;
   const blockedMembers = members.filter((m) => blockedIds.includes(m.id));
+  // 작은 창이 열려 있을 때 다른 참여자의 진행률도 1초마다 다시 그리기 위한 값.
+  const [, setPipTick] = useState(0);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [chatCollapsed, setChatCollapsed] = useState(false);
 
@@ -668,6 +671,22 @@ export function RoomView({
             start={handleStart}
             pause={handlePause}
             reset={handleReset}
+          />
+          <RoomPip
+            roomName={roomName}
+            phase={displayPhase}
+            running={displayRunning}
+            remainingSeconds={displayRemainingSeconds}
+            elapsedFraction={displayElapsedFraction}
+            started={displayStarted}
+            start={handleStart}
+            pause={handlePause}
+            reset={handleReset}
+            participants={visibleParticipants}
+            onTick={() => {
+              pomodoro.tickNow();
+              setPipTick((n) => n + 1);
+            }}
           />
           <CharInput
             todayChars={todayChars}

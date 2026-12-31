@@ -86,8 +86,7 @@ export async function ensureSystemChallenge(
 
   if (existing) {
     if (existing.start_date !== window.start || existing.end_date !== window.end) {
-      // 새 주/달로 넘어가는 리셋 — 참여 여부도 함께 초기화해서, 지난
-      // 기간에 참여했더라도 이번 기간엔 다시 참여해야 하도록 한다.
+      // 새 주/달로 넘어가면 기간만 새로 쓴다. 참여자는 그대로 둔다(본인이 '챌린지 취소'를 누를 때까지 유지, 0078).
       // 이 행은 처음 만든 사람만 고칠 수 있어서(RLS) 다른 사람이 직접 고치면 0건으로 조용히 실패한다 — 그래서 누구나 부를 수 있는
       // DB 함수(0077)로 갱신한다. 함수가 아직 없으면(0077 실행 전) 예전 방식(만든 사람일 때만 먹힌다)으로 시도한다.
       const { error: rollError } = await supabase.rpc("roll_system_challenge", {
@@ -100,7 +99,6 @@ export async function ensureSystemChallenge(
           .from("challenges")
           .update({ start_date: window.start, end_date: window.end })
           .eq("id", existing.id);
-        await supabase.from("challenge_participants").delete().eq("challenge_id", existing.id);
       }
     }
     return existing.id;
@@ -219,6 +217,18 @@ export async function ensureChallengeTodos(supabase: SupabaseClient, userId: str
       .limit(1);
     if (done?.length) await completeDraftTodo(supabase, userId, monthStart);
   }
+}
+
+/** 챌린지를 취소하면, 오늘(초단 완고는 이번 달)치로 자동으로 넣었던 아직 안 끝낸 할 일을 지운다. */
+export async function removeChallengeTodo(supabase: SupabaseClient, userId: string, kind: SystemChallengeKind) {
+  const today = todayKst();
+  await supabase
+    .from("todos")
+    .delete()
+    .eq("user_id", userId)
+    .eq("for_date", kind === "monthly_draft" ? `${today.slice(0, 7)}-01` : today)
+    .eq("content", CHALLENGE_TODO_CONTENT[kind])
+    .is("completed_at", null);
 }
 
 /** monthStart 달의 "(챌린지) 초단 완고 치기" 할 일을 완료로 바꾼다. */

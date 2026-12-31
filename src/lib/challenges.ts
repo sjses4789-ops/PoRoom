@@ -5,7 +5,7 @@ import { err } from "@/lib/errors";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/rooms";
-import { ensureChallengeTodos, ensureSystemChallenge, type SystemChallengeKind } from "@/lib/system-challenges";
+import { ensureChallengeTodos, ensureSystemChallenge, type SystemChallengeKind, removeChallengeTodo } from "@/lib/system-challenges";
 import { todayKst, kstDatePlusDays } from "@/lib/time";
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -389,6 +389,17 @@ export async function leaveChallenge(challengeId: string): Promise<JoinChallenge
     .eq("challenge_id", challengeId)
     .eq("user_id", user.id);
   if (error) return { error: error.message };
+
+  const { data: challenge } = await supabase
+    .from("challenges")
+    .select("kind")
+    .eq("id", challengeId)
+    .maybeSingle<{ kind: SystemChallengeKind | null }>();
+  if (challenge?.kind) {
+    await removeChallengeTodo(supabase, user.id, challenge.kind);
+    revalidatePath("/main");
+    revalidatePath("/me");
+  }
 
   revalidatePath(`/compete/${challengeId}`);
   revalidatePath("/compete");

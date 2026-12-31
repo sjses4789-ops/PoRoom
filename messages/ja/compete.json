@@ -10,7 +10,7 @@
     "openHeading": "参加できる公開対決",
     "openEmpty": "参加できる公開対決がありません。",
     "openSystemHeading": "チャレンジ一覧",
-    "resetHint": "チャレンジルームは韓国時間基準でリセットされます。",
+    "resetHint": "期間は韓国時間基準で切り替わります。一度参加すると、取り消すまで継続されます。",
     "adminEventLabel": "運営イベント",
     "unknownUser": "不明",
     "endedDuelHeading": "終了した対決",
@@ -80,7 +80,10 @@
   "leaveChallengeButton": {
     "giveUp": "諦める",
     "leaving": "処理中...",
-    "confirm": "本当に諦めますか？参加者リストから外れ、再度参加するには改めて参加する必要があります。"
+    "confirm": "本当に諦めますか？参加者リストから外れ、再度参加するには改めて参加する必要があります。",
+    "cancelSystem": "チャレンジを取り消す",
+    "cancelingSystem": "取り消し中...",
+    "confirmSystem": "チャレンジを取り消しますか？参加者一覧から外れ、チャレンジのToDoも追加されなくなります。"
   },
   "posterViewButton": {
     "trigger": "公募詳細を確認する",

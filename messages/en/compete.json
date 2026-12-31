@@ -10,7 +10,7 @@
     "openHeading": "Open challenges to join",
     "openEmpty": "There are no open challenges to join right now.",
     "openSystemHeading": "Challenge list",
-    "resetHint": "Challenge rooms reset based on Korea Standard Time.",
+    "resetHint": "Periods change on Korea Standard Time. Once you join, you stay in until you cancel.",
     "adminEventLabel": "Admin-run event",
     "unknownUser": "Unknown",
     "endedDuelHeading": "Ended duels",
@@ -80,7 +80,10 @@
   "leaveChallengeButton": {
     "giveUp": "Give up",
     "leaving": "Giving up...",
-    "confirm": "Give up for real? You'll be removed from the participant list, and you'd have to join again to come back."
+    "confirm": "Give up for real? You'll be removed from the participant list, and you'd have to join again to come back.",
+    "cancelSystem": "Cancel challenge",
+    "cancelingSystem": "Cancelling...",
+    "confirmSystem": "Cancel this challenge? You'll be removed from the participant list and challenge to-dos will stop being added."
   },
   "posterViewButton": {
     "trigger": "View contest details",
