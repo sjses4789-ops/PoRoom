@@ -58,6 +58,8 @@ type Props = {
   /** 말풍선을 띄우지 않을 사람(차단한/나를 차단한 사람). */
   hiddenIds: string[];
   chatFeed: { subscribe: (listener: (m: ChatAnnouncement) => void) => () => void };
+  /** 채팅을 열면 그 자리를 알려 준다(채팅창이 그 안에 그린다). 닫으면 null. */
+  onChatNode: (node: HTMLElement | null) => void;
   frameOf: (userId: string) => string | null;
   isSharing: boolean;
   onToggleShare: (win: Window) => Promise<"blocked" | void>;
@@ -106,7 +108,7 @@ export function RoomPip(props: Props) {
     }
     setFailed(false);
     try {
-      const win = await pipApi()!.requestWindow({ width: 440, height: 620 });
+      const win = await pipApi()!.requestWindow({ width: 440, height: 560 });
       const doc = win.document;
       for (const node of document.querySelectorAll('link[rel="stylesheet"], style')) {
         const copy = node.cloneNode(true) as HTMLElement;
@@ -139,11 +141,14 @@ export function RoomPip(props: Props) {
   );
 }
 
-const CARD = "rounded-sm border border-neutral-400 p-2.5 dark:border-neutral-600";
+const CARD = "rounded-sm border border-neutral-400 p-2 dark:border-neutral-600";
+// 좁은 입력칸에서 숫자 위아래 버튼이 자리를 차지하지 않게.
+const NO_SPIN = "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
+const PILL = "rounded-full border border-neutral-200 px-2.5 py-1 text-[11px] font-medium transition hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800";
 const FIELD =
   "w-full min-w-0 rounded-md border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 outline-none focus:border-neutral-400 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white";
 const SUB_BUTTON =
-  "flex h-8 w-9 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800";
+  "flex h-7 w-9 items-center justify-center rounded-md border border-neutral-200 text-sm text-neutral-700 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800";
 const MAIN_BUTTON =
   "rounded-md bg-neutral-900 text-white transition hover:bg-neutral-700 disabled:opacity-50 dark:bg-white dark:text-neutral-900";
 
@@ -162,7 +167,7 @@ function PipTimer({ timer }: { timer: Timer }) {
   ] as const;
 
   return (
-    <div data-pip-pane="" className={`relative flex min-w-0 flex-col items-center justify-center gap-2 ${CARD}`}>
+    <div data-pip-pane="" className={`relative flex shrink-0 grow items-center justify-center ${CARD}`}>
       <button
         type="button"
         onClick={() => setSettingsOpen((open) => !open)}
@@ -199,35 +204,37 @@ function PipTimer({ timer }: { timer: Timer }) {
           </div>
         </>
       )}
-      <div className="relative">
-        <PomodoroDonut progress={timer.elapsedFraction} color={color} size={96} strokeWidth={12} />
-        <span className="absolute inset-0 flex items-center justify-center text-xl font-bold tabular-nums text-neutral-900 dark:text-white">
-          {mm}:{ss}
-        </span>
-      </div>
-      <div className="flex gap-1.5">
-        {!running ? (
-          <button
-            type="button"
-            onClick={timer.start}
-            aria-label={started ? t("resume") : t("start")}
-            title={started ? t("resume") : t("start")}
-            className={`flex h-8 w-9 items-center justify-center text-sm ${MAIN_BUTTON}`}
-          >
-            ▶
+      <div className="flex items-center gap-2 pr-3">
+        <div className="relative shrink-0">
+          <PomodoroDonut progress={timer.elapsedFraction} color={color} size={80} strokeWidth={10} />
+          <span className="absolute inset-0 flex items-center justify-center text-lg font-bold tabular-nums text-neutral-900 dark:text-white">
+            {mm}:{ss}
+          </span>
+        </div>
+        <div className="flex flex-col items-center gap-1">
+          {!running ? (
+            <button
+              type="button"
+              onClick={timer.start}
+              aria-label={started ? t("resume") : t("start")}
+              title={started ? t("resume") : t("start")}
+              className={`flex h-7 w-9 items-center justify-center text-sm ${MAIN_BUTTON}`}
+            >
+              ▶
+            </button>
+          ) : (
+            <button type="button" onClick={timer.pause} aria-label={t("pause")} title={t("pause")} className={SUB_BUTTON}>
+              ❚❚
+            </button>
+          )}
+          <button type="button" onClick={timer.reset} aria-label={t("reset")} title={t("reset")} className={SUB_BUTTON}>
+            ↺
           </button>
-        ) : (
-          <button type="button" onClick={timer.pause} aria-label={t("pause")} title={t("pause")} className={SUB_BUTTON}>
-            ❚❚
-          </button>
-        )}
-        <button type="button" onClick={timer.reset} aria-label={t("reset")} title={t("reset")} className={SUB_BUTTON}>
-          ↺
-        </button>
+          <p className="whitespace-nowrap text-[10px] font-semibold" style={{ color: phase === "idle" || !running ? "#8a8a8a" : color }}>
+            {status}
+          </p>
+        </div>
       </div>
-      <p className="text-xs font-semibold" style={{ color: phase === "idle" || !running ? "#8a8a8a" : color }}>
-        {status}
-      </p>
     </div>
   );
 }
@@ -237,6 +244,9 @@ function PipChars({ chars }: { chars: Chars }) {
   const tCommon = useTranslations("room.common");
   const [cutInput, setCutInput] = useState("");
   const { counter, onAdd, onActivity } = chars;
+  const box = `flex min-w-[9.5rem] flex-1 basis-0 flex-col justify-center gap-1.5 ${CARD}`;
+  const action = `shrink-0 px-2.5 py-1 text-[11px] font-medium ${MAIN_BUTTON}`;
+  const field = `${FIELD} ${NO_SPIN} text-xs!`;
 
   if (chars.position === "webtoon") {
     const cuts = Math.max(0, Math.floor(Number(cutInput)) || 0);
@@ -246,71 +256,70 @@ function PipChars({ chars }: { chars: Chars }) {
       setCutInput("");
     };
     return (
-      <div data-pip-pane="" className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
-        <p className="text-xs font-semibold text-neutral-900 dark:text-white">{t("webtoon.title")}</p>
-        <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
-          {t("webtoon.cutCountLabel")}
-          <input
-            type="number"
-            min={0}
-            value={cutInput}
-            onChange={(e) => {
-              setCutInput(e.target.value);
-              onActivity();
-            }}
-            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && addCuts()}
-            className={FIELD}
-          />
-        </label>
-        <button type="button" onClick={addCuts} disabled={cuts <= 0} className={`px-3 py-1.5 text-xs font-medium ${MAIN_BUTTON}`}>
-          {t("webtoon.addLabel")}
-        </button>
+      <div data-pip-pane="" className={box}>
+        <p className="truncate text-[11px] font-semibold text-neutral-900 dark:text-white">{t("webtoon.title")}</p>
+        <div className="flex items-end gap-1.5">
+          <label className="flex min-w-0 flex-1 flex-col gap-0.5 text-[10px] text-neutral-500">
+            <span className="truncate">{t("webtoon.cutCountLabel")}</span>
+            <input
+              type="number"
+              min={0}
+              value={cutInput}
+              onChange={(e) => {
+                setCutInput(e.target.value);
+                onActivity();
+              }}
+              onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && addCuts()}
+              className={field}
+            />
+          </label>
+          <button type="button" onClick={addCuts} disabled={cuts <= 0} className={action}>
+            {t("webtoon.addLabel")}
+          </button>
+        </div>
       </div>
     );
   }
 
   const { delta } = counter;
   return (
-    <div data-pip-pane="" className={`flex min-w-0 flex-col justify-center gap-2 ${CARD}`}>
-      <p className="text-xs font-semibold text-neutral-900 dark:text-white">{t("title")}</p>
-      <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
-        {t("startChars")}
-        <input
-          type="number"
-          min={0}
-          value={counter.baseline}
-          onChange={(e) => counter.setBaseline(e.target.value)}
-          className={FIELD}
-        />
-      </label>
-      <label className="flex flex-col gap-0.5 text-[11px] text-neutral-500">
-        {t("currentChars")}
-        <input
-          type="number"
-          min={0}
-          value={counter.current}
-          onChange={(e) => {
-            counter.setCurrent(e.target.value);
-            onActivity();
-          }}
-          onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && counter.record()}
-          className={FIELD}
-        />
-      </label>
-      <div className="flex items-center justify-between gap-1">
-        <span className={`truncate text-[11px] tabular-nums ${delta < 0 ? "text-red-500" : "text-neutral-400"}`}>
+    <div data-pip-pane="" className={box}>
+      <div className="flex items-center gap-1.5">
+        <p className="min-w-0 flex-1 truncate text-[11px] font-semibold text-neutral-900 dark:text-white">{t("title")}</p>
+        <span className={`shrink-0 text-[10px] tabular-nums ${delta < 0 ? "text-red-500" : "text-neutral-400"}`}>
           {delta > 0 ? "+" : ""}
           {delta.toLocaleString()}
           {tCommon("charUnit")}
         </span>
-        <button
-          type="button"
-          onClick={counter.record}
-          disabled={delta === 0}
-          className={`shrink-0 px-3 py-1.5 text-xs font-medium ${MAIN_BUTTON}`}
-        >
+        <button type="button" onClick={counter.record} disabled={delta === 0} className={action}>
           {t("calculate")}
         </button>
+      </div>
+      <div className="flex gap-1.5">
+        <label className="flex min-w-0 flex-1 flex-col gap-0.5 text-[10px] text-neutral-500">
+          <span className="truncate">{t("startChars")}</span>
+          <input
+            type="number"
+            min={0}
+            value={counter.baseline}
+            onChange={(e) => counter.setBaseline(e.target.value)}
+            className={field}
+          />
+        </label>
+        <label className="flex min-w-0 flex-1 flex-col gap-0.5 text-[10px] text-neutral-500">
+          <span className="truncate">{t("currentChars")}</span>
+          <input
+            type="number"
+            min={0}
+            value={counter.current}
+            onChange={(e) => {
+              counter.setCurrent(e.target.value);
+              onActivity();
+            }}
+            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && counter.record()}
+            className={field}
+          />
+        </label>
       </div>
     </div>
   );
@@ -324,6 +333,7 @@ function PipContent({
   participants,
   hiddenIds,
   chatFeed,
+  onChatNode,
   frameOf,
   isSharing,
   onToggleShare,
@@ -336,6 +346,7 @@ function PipContent({
   const [bubbles, setBubbles] = useState<Record<string, Bubble>>({});
   const [zoomId, setZoomId] = useState<string | null>(null);
   const [shareBlocked, setShareBlocked] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(
     () =>
@@ -387,16 +398,24 @@ function PipContent({
   return (
     <div
       data-pip-glass={glass ? "" : undefined}
-      className={`flex min-h-screen flex-col gap-2.5 p-2.5 ${glass ? "ui-glass" : "bg-white dark:bg-neutral-950"}`}
+      className={`flex h-screen flex-col gap-2 overflow-y-auto p-2 ${glass ? "ui-glass" : "bg-white dark:bg-neutral-950"}`}
     >
       {/* 창이 좁으면 두 카드가 위아래로 쌓인다. */}
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(148px,1fr))] gap-2">
+      <div className="flex shrink-0 flex-wrap items-stretch gap-2">
         <PipTimer timer={timer} />
         <PipChars chars={chars} />
       </div>
 
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-neutral-900 dark:text-white">{t("online", { count: connected.length })}</span>
+      <div className="flex shrink-0 items-center gap-1.5 text-xs">
+        <span className="mr-auto font-semibold text-neutral-900 dark:text-white">{t("online", { count: connected.length })}</span>
+        <button
+          type="button"
+          aria-pressed={chatOpen}
+          onClick={() => setChatOpen((open) => !open)}
+          className={`${PILL} ${chatOpen ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white" : "text-neutral-600 dark:text-neutral-300"}`}
+        >
+          💬 {t("chat")}
+        </button>
         <button
           type="button"
           aria-pressed={isSharing}
@@ -404,17 +423,15 @@ function PipContent({
             setShareBlocked(false);
             if ((await onToggleShare(win)) === "blocked") setShareBlocked(true);
           }}
-          className={`rounded-full border border-neutral-200 px-3 py-1 text-[11px] font-medium transition hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800 ${
-            isSharing ? "text-[#c17b7b]" : "text-neutral-600 dark:text-neutral-300"
-          }`}
+          className={`${PILL} ${isSharing ? "text-[#c17b7b]" : "text-neutral-600 dark:text-neutral-300"}`}
         >
           {isSharing ? "●" : "📷"} {isSharing ? t("shareStop") : t("shareStart")}
         </button>
       </div>
-      {shareBlocked && <p className="text-[11px] text-red-500">{t("shareBlocked")}</p>}
+      {shareBlocked && <p className="shrink-0 text-[11px] text-red-500">{t("shareBlocked")}</p>}
 
-      {/* 창을 넓히면 한 줄에 더 많이 들어간다. */}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-1.5">
+      {/* 참여자만 따로 밀어 본다(채팅이 열려도 아래에 늘 보이게). 창을 넓히면 한 줄에 더 많이 들어간다. */}
+      <div className="grid min-h-24 flex-1 grid-cols-[repeat(auto-fill,minmax(112px,1fr))] content-start gap-1.5 overflow-y-auto p-0.5">
         {shown.map((p) => {
           const bg = workStatusBg(p.workStatus);
           const src = characterSrc(p.characterId);
@@ -494,6 +511,8 @@ function PipContent({
           );
         })}
       </div>
+
+      {chatOpen && <div ref={onChatNode} className="h-[min(13rem,42vh)] min-h-36" />}
 
       {zoomed && zoomFrame && (
         <button

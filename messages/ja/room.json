@@ -411,6 +411,7 @@
     "closeScreen": "閉じる",
     "photo": "📷 写真",
     "timeSettings": "集中・休憩時間の設定",
-    "resetFirst": "タイマーをリセットすると変更できます。"
+    "resetFirst": "タイマーをリセットすると変更できます。",
+    "chat": "チャット"
   }
 }

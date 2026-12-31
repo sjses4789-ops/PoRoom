@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { AdSlot } from "@/components/ad-slot";
@@ -100,6 +101,7 @@ export function ChatPanel({
   collapsed,
   onToggleCollapsed,
   onNewMessage,
+  pipTarget,
 }: {
   roomId: string;
   selfId: string;
@@ -118,6 +120,8 @@ export function ChatPanel({
   collapsed: boolean;
   onToggleCollapsed: () => void;
   onNewMessage?: (message: ChatAnnouncement) => void;
+  // 작은 창(PiP)에서 채팅을 열었을 때 그 자리. 내용·전송·귓속말 상태는 이 채팅창의 것을 그대로 쓴다.
+  pipTarget?: HTMLElement | null;
 }) {
   const t = useTranslations("room.chatPanel");
   const tCommon = useTranslations("room.common");
@@ -481,8 +485,30 @@ export function ChatPanel({
     channelRef.current?.send({ type: "broadcast", event: "clear", payload: {} });
   };
 
+  const pipChat =
+    pipTarget &&
+    createPortal(
+      <PipChat
+        messages={messages.filter((m) => !blockedIds.includes(m.userId))}
+        selfId={selfId}
+        nameOf={nameOf}
+        colorOf={colorOf}
+        input={input}
+        onInput={(value) => {
+          setInput(value);
+          onActivity?.();
+        }}
+        onSend={send}
+        whisperName={whisperTargetId ? nameOf(whisperTargetId) : null}
+        onWhisperOff={() => setWhisperTargetId(null)}
+      />,
+      pipTarget
+    );
+
   if (collapsed) {
     return (
+      <>
+      {pipChat}
       <button
         type="button"
         onClick={onToggleCollapsed}
@@ -504,10 +530,13 @@ export function ChatPanel({
           {t("title")}
         </span>
       </button>
+      </>
     );
   }
 
   return (
+    <>
+    {pipChat}
     <div className="flex h-[500px] flex-col overflow-hidden rounded-sm border border-neutral-400 lg:h-[680px] dark:border-neutral-600">
       <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3 dark:border-neutral-800">
         <div className="flex items-center gap-1.5">
@@ -802,6 +831,92 @@ export function ChatPanel({
           onCancel={cancelImage}
         />
       )}
+    </div>
+    </>
+  );
+}
+
+// 작은 창의 채팅 — 읽고 바로 답하는 데 필요한 것만(반응·사진 첨부·귓속말 상대 고르기는 방 화면에서).
+function PipChat({
+  messages,
+  selfId,
+  nameOf,
+  colorOf,
+  input,
+  onInput,
+  onSend,
+  whisperName,
+  onWhisperOff,
+}: {
+  messages: ChatMessage[];
+  selfId: string;
+  nameOf: (userId: string) => string;
+  colorOf: (userId: string) => string | null;
+  input: string;
+  onInput: (value: string) => void;
+  onSend: () => void;
+  whisperName: string | null;
+  onWhisperOff: () => void;
+}) {
+  const t = useTranslations("room.chatPanel");
+  const listRef = useRef<HTMLDivElement>(null);
+  const lastId = messages.at(-1)?.id;
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+  }, [lastId]);
+
+  return (
+    <div
+      data-pip-pane=""
+      className="flex h-full flex-col overflow-hidden rounded-sm border border-neutral-400 dark:border-neutral-600"
+    >
+      <div ref={listRef} className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-2">
+        {messages.map((m) => {
+          const isSelf = m.userId === selfId;
+          return (
+            <div key={m.id} className={isSelf ? "text-right" : "text-left"}>
+              <span className="block text-[10px] leading-tight text-neutral-400">
+                {nameOf(m.userId)}
+                {m.targetUserId && <span className="text-amber-500"> 🤫</span>}
+              </span>
+              <span
+                className={`inline-block max-w-[85%] break-words rounded-lg px-2 py-1 text-left text-xs ${chatBubbleClass(
+                  colorOf(m.userId),
+                  isSelf
+                )}`}
+              >
+                {m.imagePath ? <ChatImage path={m.imagePath} createdAt={m.createdAt} /> : m.content}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {whisperName && (
+        <div className="flex items-center justify-between gap-2 bg-amber-50 px-2 py-1 text-[11px] text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+          <span className="truncate">🤫 {t("whisperingTo", { name: whisperName })}</span>
+          <button type="button" onClick={onWhisperOff} className="shrink-0 font-medium hover:underline">
+            {t("whisperOff")}
+          </button>
+        </div>
+      )}
+      <div className="flex gap-1.5 p-1.5">
+        <input
+          value={input}
+          onChange={(e) => onInput(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && onSend()}
+          placeholder={whisperName ? t("whisperInputPlaceholder") : t("inputPlaceholder")}
+          className="min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-2 py-1 text-xs text-neutral-900 outline-none focus:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+        />
+        <button
+          type="button"
+          onClick={onSend}
+          title={t("send")}
+          aria-label={t("send")}
+          className="shrink-0 rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900"
+        >
+          ⌂
+        </button>
+      </div>
     </div>
   );
 }

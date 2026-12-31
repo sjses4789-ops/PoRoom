@@ -253,6 +253,8 @@ export function RoomView({
   };
 
   const charCounter = useCharCounter(addChars);
+  // 작은 창에서 채팅을 열면 생기는 자리 — 채팅창이 여기에도 그린다.
+  const [pipChatNode, setPipChatNode] = useState<HTMLElement | null>(null);
   // 채팅의 새 메시지를 작은 창(말풍선)으로 전달하는 통로.
   const [chatFeed] = useState(() => {
     const listeners = new Set<(m: ChatAnnouncement) => void>();
@@ -477,6 +479,7 @@ export function RoomView({
             collapsed={chatCollapsed}
             onToggleCollapsed={() => setChatCollapsed((v) => !v)}
             onNewMessage={chatFeed.emit}
+            pipTarget={pipChatNode}
           />
           {/* 채팅창 오른쪽 경계를 드래그해서 너비를 조절한다 — 접힌
               상태에서는 조절할 너비가 없으므로 숨긴다. */}
@@ -714,6 +717,7 @@ export function RoomView({
             participants={visibleParticipants}
             hiddenIds={[...blockedIds, ...blockedByIds]}
             chatFeed={chatFeed}
+            onChatNode={setPipChatNode}
             frameOf={(id) => (id === selfId ? screenShare.previewUrl : getScreenFrame(id))}
             isSharing={screenShare.isSharing}
             onToggleShare={screenShare.toggleFrom}

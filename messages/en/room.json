@@ -411,6 +411,7 @@
     "closeScreen": "Close",
     "photo": "📷 Photo",
     "timeSettings": "Set focus and break time",
-    "resetFirst": "Reset the timer to change these."
+    "resetFirst": "Reset the timer to change these.",
+    "chat": "Chat"
   }
 }
